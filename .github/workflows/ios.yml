@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-15-intel' || 'macos-latest' }}
+    runs-on: macos-15-intel
     timeout-minutes: 45
     defaults:
       run:
