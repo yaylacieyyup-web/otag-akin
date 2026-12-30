@@ -1,3 +1,7 @@
 node_modules/
 site/
 *.log
+www/
+build/
+__pycache__/
+*.p8
