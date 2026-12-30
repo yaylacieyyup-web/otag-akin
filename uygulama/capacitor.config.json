@@ -1,0 +1,8 @@
+{
+  "appId": "com.yaylacigames.otagakin",
+  "appName": "Otağ: Akın",
+  "webDir": "www",
+  "backgroundColor": "#0f2b33",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false, "preferredContentMode": "mobile" },
+  "plugins": { "SocialLogin": { "providers": { "google": false, "apple": true, "facebook": false, "twitter": false }, "logLevel": 1 } }
+}

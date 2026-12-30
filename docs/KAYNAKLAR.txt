@@ -5,7 +5,7 @@ Quaternius: kurt, geyik ve bitki modelleri, animasyonlar (CC0, quaternius.com)
 Poly Haven: zemin (leafy_grass, sparse_grass, forest_ground_04, dirt_floor, rocky_trail), saman (reed_roof_04), dağ, ahşap, keçe dokuları, gökyüzü fotoğrafı, yosunlu kayalar, mağara ve yumuşak kaya dokuları (rock_face_03, sandstone_cracks), yapı dokuları (castle_wall_slates, rough_plaster_broken, rough_wood, clay_roof_tiles_02), yaban çiçekleri ve çimen (CC0, polyhaven.com)
 Evler, dükkânlar, kulübeler, çadırlar, surlar, kaleler, cami, han, saray, mancınık, tekneler, eşyalar ve tavuklar: Blender ile bu oyun için modellendi
 Yazı tipi: Alegreya Sans, Alegreya SC (SIL Open Font License)
-Müzik, ses efektleri, zırh, kumaş, kürk ve şerit dokuları: ElevenLabs ile bu oyun için üretildi
+Uygulama ikonu, müzik, ses efektleri, zırh, kumaş, kürk ve şerit dokuları: ElevenLabs ile bu oyun için üretildi
 
 --- Microsoft Rocketbox ---
 MIT License
