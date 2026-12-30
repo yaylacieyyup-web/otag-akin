@@ -15,6 +15,7 @@ export function temizle(j) { // bozuk ya da eksik kaydı onarır
   for (const k in TORE) if (j.tore?.[k]) s.tore[k] = Math.round(say(j.tore[k], 0, TORE_EN, 0));
   s.tp = Math.round(say(j.tp, 0, 999, Object.values(s.yil).reduce((t, v) => t + v, 0))); s.bsN = Math.round(say(j.bsN, 0, 999, 0)); s.bsT = Math.max(150, say(j.bsT, 0, 3600, 420));
   s.gl = Math.round(say(j.gl, 0, 1e9, 0));
+  for (const k in s.sy) s.sy[k] = Math.round(say(j.sy?.[k], 0, 1e6, 0));
   if (j.toy) { s.toy.h = Math.round(say(j.toy.h, 0, 1e5, 0)); for (const k of ['ok', 'gur', 'at']) if (j.toy[k] !== undefined) s.toy[k] = Math.round(say(j.toy[k], 0, 3, 0)); if (j.toy.b) s.toy.b = 1; }
   s.is = Math.round(say(j.is, 0, 99, 0)); s.akin = Math.round(say(j.akin, 0, 1e6, 0)); s.ses = j.ses ? 1 : 0; s.ilk = j.ilk ? 1 : 0; return s;
 }

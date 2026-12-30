@@ -54,3 +54,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Simple Icons (Apple simgesi) - CC0 1.0 - https://github.com/simple-icons/simple-icons
+@capgo/native-purchases 8.11.2 (iPhone uygulaması) - MPL 2.0 - https://github.com/Cap-go/capacitor-native-purchases
+@apple/app-store-server-library (sunucu) - MIT - https://github.com/apple/app-store-server-library-node

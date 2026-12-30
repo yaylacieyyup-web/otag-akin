@@ -2,11 +2,17 @@
   "name": "otag-akin-ios",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "www": "python3 scripts/build_www.py" },
+  "scripts": {
+    "www": "python3 scripts/build_www.py"
+  },
   "dependencies": {
     "@capacitor/core": "8.7.1",
     "@capacitor/ios": "8.7.1",
-    "@capgo/capacitor-social-login": "8.7.13"
+    "@capgo/capacitor-social-login": "8.7.13",
+    "@capgo/native-purchases": "8.11.2"
   },
-  "devDependencies": { "@capacitor/cli": "8.7.1", "esbuild": "0.28.2" }
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "esbuild": "0.28.2"
+  }
 }

@@ -18,7 +18,7 @@ d['UIStatusBarHidden'] = True
 d['UIViewControllerBasedStatusBarAppearance'] = False
 d['UIRequiresFullScreen'] = True
 d['LSApplicationCategoryType'] = 'public.app-category.games'
-d['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']
+d['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationLandscapeRight', 'UIInterfaceOrientationLandscapeLeft']
 # reklam ve izleme yok
 for k in ('UISupportedInterfaceOrientations~ipad', 'GADApplicationIdentifier', 'NSPhotoLibraryAddUsageDescription',
           'NSUserTrackingUsageDescription', 'SKAdNetworkItems'):

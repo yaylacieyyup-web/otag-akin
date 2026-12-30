@@ -105,7 +105,7 @@ export const OBA = [
 export const YERLER = [
   { id: 'koru', ad: 'Karaağaç Korusu', yer: 'Ulu ağaçların gölgesi', d: 'Küçük bir oduncu konağı.', gel: { o: 14 }, gd: 'Dakikada 14 odun', guc: 0.7, cit: 1, hx: 14, hy: 60, ar: [['orman', -19, 39, 8]], od: { o: 120, y: 40, a: 10 },
     y: [['otag', 1, 0, -6], ['odun', 1, -10, 2], ['odun', 1, 10, 0]], as: [['yaya', 6, 0, 5]] },
-  { id: 'otlak', ad: 'Sarıçayır', yer: 'Rüzgârlı düzlük', d: 'Sürüsü bol bir yaylak.', gel: { y: 14 }, gd: 'Dakikada 14 yiyecek', guc: 0.85, cit: 1, hx: 33, hy: 88, on: 'cakal', od: { o: 40, y: 200, a: 20 },
+  { id: 'otlak', ad: 'Sarıçayır', yer: 'Rüzgârlı düzlük', d: 'Sürüsü bol bir yaylak.', gel: { y: 14 }, gd: 'Dakikada 14 yiyecek', guc: 0.85, cit: 1, hx: 41, hy: 89, on: 'cakal', od: { o: 40, y: 200, a: 20 },
     y: [['otag', 1, 0, -10], ['agil', 1, -11, 3], ['agil', 2, 11, 3], ['cadir', 1, 12, -9]], as: [['yaya', 7, 0, 6], ['atli', 5, 0, 14, 1]] },
   { id: 'maden', ad: 'Bakır Ocağı', yer: 'Kızıl kayalar', d: 'Ocağı bir kule bekler.', gel: { a: 5 }, gd: 'Dakikada 5 akçe', guc: 0.95, cit: 2, hx: 63, hy: 79, on: 'boztepe', ar: [['tepe', 20, 41, 11]], od: { o: 150, y: 60, a: 120 },
     y: [['otag', 2, 0, -10], ['demir', 1, -9, 2], ['odun', 2, 10, 0], ['kule', 2, 5, 17]], as: [['yaya', 12, 0, 6], ['okcu', 6, 3, 0]] },
@@ -124,7 +124,7 @@ export const alindi = (s, o) => !!s.yil[o.id] || !!s.yer[o.id];
 export const obaAc = (o) => ({ ...o, y: o.y.map(([k, l, x, z]) => ({ k, l, x, z })), as: o.as.map(([t, n, x, z, akinci]) => ({ t, n, x, z, akinci: akinci || 0 })), ar: (o.ar || []).map(([t, x, z, r]) => ({ t, x, z, r })) });
 
 export const YENI = () => ({
-  v: 1, t: Date.now(), o: 260, y: 260, a: 60, cit: 1, er: { yaya: 12, okcu: 0, atli: 0, atok: 0, kapi: 0, koc: 0, man: 0 }, kom: 'tunga', alp: {}, tore: {}, tp: 0, cag: 0, yer: {}, yil: {}, toy: { h: 0 }, gl: 0, bs: 0, bsT: 420, bsN: 0, is: 0, akin: 0, ses: 1, ilk: 1,
+  v: 1, t: Date.now(), o: 260, y: 260, a: 60, cit: 1, er: { yaya: 12, okcu: 0, atli: 0, atok: 0, kapi: 0, koc: 0, man: 0 }, kom: 'tunga', alp: {}, tore: {}, tp: 0, cag: 0, yer: {}, yil: {}, toy: { h: 0 }, gl: 0, sy: { ak: 0, as: 0, ya: 0, bs: 0, ta: 0 }, bs: 0, bsT: 420, bsN: 0, is: 0, akin: 0, ses: 1, ilk: 1,
   ob: [{ k: 'otag', l: 1, x: 0, z: -9 }, { k: 'cadir', l: 1, x: -10, z: 0 }, { k: 'odun', l: 1, x: 12, z: -10 }, { k: 'agil', l: 1, x: -14, z: -12 }],
 });
 export const yerEn = (s) => 84 + 12 * s.cag;

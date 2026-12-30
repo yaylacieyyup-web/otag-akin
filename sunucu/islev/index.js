@@ -16,14 +16,17 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// sunucu/src/index.js
+// src/index.js
 var index_exports = {};
 __export(index_exports, {
   akinBitir: () => akinBitir,
   boy: () => boy,
   esitle: () => esitle,
+  hazine: () => hazine,
   rakip: () => rakip,
-  sil: () => sil
+  satin: () => satin,
+  sil: () => sil,
+  sirala: () => sirala
 });
 module.exports = __toCommonJS(index_exports);
 var import_https = require("firebase-functions/v2/https");
@@ -32,7 +35,7 @@ var import_app = require("firebase-admin/app");
 var import_firestore = require("firebase-admin/firestore");
 var import_auth = require("firebase-admin/auth");
 
-// kaynak/akin/src/mat.js
+// ../kaynak/akin/src/mat.js
 var M = globalThis.Math;
 var PI = M.PI;
 var IKI = PI * 2;
@@ -72,7 +75,7 @@ var us = (t, n) => {
   return r;
 };
 
-// kaynak/akin/src/veri.js
+// ../kaynak/akin/src/veri.js
 var CIT_R = 27;
 var YAPI = {
   otag: { ad: "Bey Ota\u011F\u0131", r: 5, hp: 5200, pay: 5, max: 5, c: { o: 260, y: 200, a: 40 }, d: "Oban\u0131n kalbi. B\xFCy\xFCd\xFCk\xE7e \xF6teki yap\u0131lar da b\xFCy\xFCr. Ak\u0131nda d\xFC\u015Ferse oba yenilir." },
@@ -248,8 +251,8 @@ var YERLER = [
     gd: "Dakikada 14 yiyecek",
     guc: 0.85,
     cit: 1,
-    hx: 33,
-    hy: 88,
+    hx: 41,
+    hy: 89,
     on: "cakal",
     od: { o: 40, y: 200, a: 20 },
     y: [["otag", 1, 0, -10], ["agil", 1, -11, 3], ["agil", 2, 11, 3], ["cadir", 1, 12, -9]],
@@ -363,6 +366,7 @@ var YENI = () => ({
   yil: {},
   toy: { h: 0 },
   gl: 0,
+  sy: { ak: 0, as: 0, ya: 0, bs: 0, ta: 0 },
   bs: 0,
   bsT: 420,
   bsN: 0,
@@ -424,7 +428,7 @@ function sigar(ob, k, x, z, i = -1) {
   return ob.every((b, j) => j === i || Mat.hypot(b.x - x, b.z - z) >= (YAPI[b.k].r + YAPI[k].r) * 0.93);
 }
 
-// kaynak/akin/src/kayit.js
+// ../kaynak/akin/src/kayit.js
 var say = (v, a, b, y) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : y;
 function temizle(j) {
   if (!j || j.v !== 1 || !Array.isArray(j.ob)) return null;
@@ -450,6 +454,7 @@ function temizle(j) {
   s.bsN = Math.round(say(j.bsN, 0, 999, 0));
   s.bsT = Math.max(150, say(j.bsT, 0, 3600, 420));
   s.gl = Math.round(say(j.gl, 0, 1e9, 0));
+  for (const k in s.sy) s.sy[k] = Math.round(say(j.sy?.[k], 0, 1e6, 0));
   if (j.toy) {
     s.toy.h = Math.round(say(j.toy.h, 0, 1e5, 0));
     for (const k of ["ok", "gur", "at"]) if (j.toy[k] !== void 0) s.toy[k] = Math.round(say(j.toy[k], 0, 3, 0));
@@ -462,10 +467,10 @@ function temizle(j) {
   return s;
 }
 
-// kaynak/akin/src/arazi.js
+// ../kaynak/akin/src/arazi.js
 var cayZ = (c, x) => c.z + 2.6 * Mat.sin(x / 10) + 1.2 * Mat.sin(x / 4.3 + 1);
 
-// kaynak/akin/src/savas.js
+// ../kaynak/akin/src/savas.js
 var ADIM = 1 / 30;
 var KARE = 1.5;
 var N = 84;
@@ -606,7 +611,7 @@ var Savas = class {
   }
   // ---- yol: hedeften geriye yayılan uzaklık haritası. Saldıran çiti kırarak geçebilir, savunan kapıyı kullanır.
   yol(h, taraf) {
-    const D = new Float32Array(N * N).fill(1e9), Y = [], K = [];
+    const D2 = new Float32Array(N * N).fill(1e9), Y = [], K = [];
     const it = (c, v) => {
       let i = Y.length;
       Y.push(c);
@@ -641,12 +646,12 @@ var Savas = class {
     };
     const bh = h.bina, r = h.r || 1.2;
     for (let c = 0; c < N * N; c++) if (Mat.hypot(mx(c) - h.x, mz(c) - h.z) < r + (bh === void 0 ? 0 : 0.2)) {
-      D[c] = 0;
+      D2[c] = 0;
       it(c, 0);
     }
     if (!Y.length) {
       const c = hucre(h.x, h.z);
-      D[c] = 0;
+      D2[c] = 0;
       it(c, 0);
     }
     const kap = (c) => {
@@ -659,7 +664,7 @@ var Savas = class {
     };
     while (Y.length) {
       const k0 = K[0], c = cek();
-      if (k0 > D[c] + 1e-3) continue;
+      if (k0 > D2[c] + 1e-3) continue;
       const i = c % N, j = c / N | 0;
       for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
         if (!a && !b) continue;
@@ -677,29 +682,29 @@ var Savas = class {
           if (taraf && !w.kapi) continue;
           if (!taraf) e += (w.kapi ? 5 : 7) * (0.3 + 0.7 * w.hp / w.mx);
         }
-        const v = D[c] + e;
-        if (v < D[n]) {
-          D[n] = v;
+        const v = D2[c] + e;
+        if (v < D2[n]) {
+          D2[n] = v;
           it(n, v);
         }
       }
     }
-    return D;
+    return D2;
   }
   // haritada yokuş aşağı bir adım: {x,z} yön noktası, {duvar} önüne çıkan çit, null varış
-  sonraki(D, u) {
+  sonraki(D2, u) {
     let c = hucre(u.x, u.z);
-    if (D[c] <= 0) return null;
+    if (D2[c] <= 0) return null;
     let p = null, ilk = null;
     for (let s = 0; s < 2; s++) {
       const i = c % N, j = c / N | 0;
-      let en = D[c], e = -1;
+      let en = D2[c], e = -1;
       for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
         if (!a && !b) continue;
         const x = i + a, y = j + b;
         if (x < 0 || y < 0 || x >= N || y >= N) continue;
         const n = y * N + x;
-        if (D[n] >= en) continue;
+        if (D2[n] >= en) continue;
         if (a && b) {
           const k = (m) => {
             const d2 = this.duvarK[m], h = this.binaK[m];
@@ -707,7 +712,7 @@ var Savas = class {
           };
           if (k(j * N + x) || k(y * N + i)) continue;
         }
-        en = D[n];
+        en = D2[n];
         e = n;
       }
       if (e < 0) break;
@@ -1404,7 +1409,7 @@ function emirUygula(s, kayit2, i) {
   return i;
 }
 
-// sunucu/src/ortak.js
+// src/ortak.js
 var AD1 = ["Ak", "Kara", "G\xF6k", "Boz", "K\u0131z\u0131l", "Demir", "Alt\u0131n", "Ulu", "Yel", "K\u0131r", "B\xF6r\xFC", "Tan", "\xC7elik", "Al", "Ya\u011F\u0131z", "Alaca", "Koca", "Sarp", "Ay", "G\xFCn"];
 var AD2 = ["kurt", "do\u011Fan", "tu\u011F", "p\u0131nar", "kaya", "yay", "at", "ota\u011F", "ta\u015F", "da\u011F", "ok", "su", "er", "bo\u011Fa", "tepe", "kanat", "g\xF6l", "\xE7\u0131nar", "yurt", "han"];
 var MESAJ = ["Selam olsun!", "Hisara vural\u0131m", "Asker laz\u0131m", "Yollad\u0131m", "Sa\u011F olas\u0131n", "Tebrikler", "Ak\u0131na \xE7\u0131k\u0131yorum", "\xD6c\xFCm\xFCz\xFC alal\u0131m", "Bug\xFCn toy var", "\u0130yi geceler"];
@@ -1414,7 +1419,7 @@ var ISTEK_EN = 10;
 var VER_EN = 5;
 var SAAT = 36e5;
 
-// sunucu/src/cekirdek.js
+// src/cekirdek.js
 var top = (c) => (c.o || 0) + (c.y || 0) + 3 * (c.a || 0);
 function deger(s) {
   let d = s.o + s.y + 3 * s.a;
@@ -1530,7 +1535,261 @@ var kayip = (sp, sag) => {
   return k;
 };
 
-// sunucu/src/index.js
+// src/ekonomi.js
+var GUN = 864e5;
+var TR = 3 * 36e5;
+var SEZ0 = Date.UTC(2026, 11, 28) - TR;
+var SEZ_GUN = 28;
+var BASAMAK = 30;
+var BAS_PUAN = 150;
+var gunNo = (t) => Math.floor((t + TR) / GUN);
+var haftaNo = (t) => Math.floor((t - SEZ0) / (7 * GUN));
+var sezonNo = (t) => Math.max(0, Math.floor((t - SEZ0) / (SEZ_GUN * GUN)));
+var SANCAK = {
+  ak: { ad: "Ak Sancak", z: "#e8e0cc", r: "#8e1f26", s: "ev" },
+  kizil: { ad: "K\u0131z\u0131l Sancak", z: "#a3222b", r: "#f3e3b4", s: "akin", f: 80 },
+  gok: { ad: "G\xF6k Sancak", z: "#2f7fa8", r: "#f4f1e6", s: "yaya", f: 80 },
+  yagiz: { ad: "Ya\u011F\u0131z Sancak", z: "#26221f", r: "#d9b25a", s: "atli", f: 120 },
+  cayir: { ad: "\xC7ay\u0131r Sanca\u011F\u0131", z: "#3f6b35", r: "#f0e2a6", s: "okcu", f: 120 },
+  bakir: { ad: "Bak\u0131r Sancak", z: "#9a4f24", r: "#fbe9c8", s: "kalkan", f: 160 },
+  mor: { ad: "Erguvan Sancak", z: "#5d2f6b", r: "#f1d58c", s: "vur", kn: "#d9ab45", f: 260 },
+  altin: { ad: "Alt\u0131n Tu\u011F", z: "#7a1420", r: "#f6cf62", s: "tore", kn: "#f0c14b", f: 400 },
+  yolcu: { ad: "Yolcu Sanca\u011F\u0131", z: "#36606b", r: "#e9dcb0", s: "yer", n: "Sefer Yolu\u2019nun son basama\u011F\u0131" },
+  berat: { ad: "Berat Sanca\u011F\u0131", z: "#14323b", r: "#4cc3b8", s: "atok", kn: "#4cc3b8", n: "Sefer Berat\u0131\u2019n\u0131n ilk basama\u011F\u0131" },
+  akinci: { ad: "Ak\u0131nc\u0131 Sanca\u011F\u0131", z: "#2b2f45", r: "#e7e9f0", s: "atli", kn: "#c9ced9", n: "Sefer Berat\u0131\u2019n\u0131n on be\u015Finci basama\u011F\u0131" },
+  hakan: { ad: "Hakan Sanca\u011F\u0131", z: "#12263f", r: "#f4c95a", s: "bey", kn: "#f4c95a", n: "Sefer Berat\u0131\u2019n\u0131n son basama\u011F\u0131" },
+  oncu: { ad: "\xD6nc\xFC Sanca\u011F\u0131", z: "#205361", r: "#ffd98a", s: "hucum", kn: "#ffd98a", n: "Yola \xC7\u0131k\u0131\u015F Sand\u0131\u011F\u0131\u2019ndan \xE7\u0131kar" }
+};
+var odul = (d, s) => {
+  const en = ambar(s), y = (v) => Math.round(en * v / 10) * 10, r = {};
+  if (d.altin) r.altin = d.altin;
+  if (d.k) r.o = r.y = y(d.k);
+  if (d.ak) r.a = y(d.ak);
+  if (d.tp) r.tp = d.tp;
+  if (d.er) r.er = d.er;
+  if (d.sn) r.sn = d.sn;
+  return r;
+};
+var YOL = (n) => n === BASAMAK ? { sn: "yolcu" } : n % 5 === 0 ? { altin: 20 } : n % 10 === 4 ? { tp: 1 } : n % 2 ? { k: 0.12 } : { ak: 0.05 };
+var BERAT = (n) => n === 1 ? { sn: "berat" } : n === 15 ? { sn: "akinci" } : n === BASAMAK ? { sn: "hakan" } : n % 5 === 0 ? { altin: 60 } : n % 6 === 2 ? { tp: 1 } : n % 2 ? { k: 0.3 } : { ak: 0.12 };
+var basamak = (p) => Math.min(BASAMAK, Math.floor(p / BAS_PUAN));
+var SAY = ["ak", "as", "ya", "bs", "ta"];
+var sayac = (o, s) => ({ ...Object.fromEntries(SAY.map((k) => [k, s?.sy?.[k] || 0])), uz: o.sy?.uz || 0, hv: o.sy?.hv || 0, yo: o.sy?.yo || 0, gr: gunNo(Date.now()) });
+var GOREV = {
+  gir: { ad: "Obana u\u011Fra", k: "gr", n: 0 },
+  ak2: { ad: "Bozk\u0131rda 2 ak\u0131n kazan", k: "ak", n: 2 },
+  as10: { ad: "10 asker yeti\u015Ftir", k: "as", n: 10 },
+  uz2: { ad: "Oyunculara 2 ak\u0131n yap", k: "uz", n: 2 },
+  ya1: { ad: "Bir yap\u0131 kur ya da y\xFCkselt", k: "ya", n: 1, u: (o, s) => seviye(s, "otag") < 5 },
+  bs1: { ad: "Bir bask\u0131n\u0131 savu\u015Ftur", k: "bs", n: 1, u: (o, s) => !!s.yil.cakal },
+  ta1: { ad: "Toyda yar\u0131\u015F", k: "ta", n: 1, u: (o, s) => !!s.yil.cakal },
+  hv1: { ad: "Boyunla hisara vur", k: "hv", n: 1, u: (o) => !!o.boy },
+  yo3: { ad: "Boyda\u015F\u0131na 3 asker yolla", k: "yo", n: 3, u: (o) => !!o.boy }
+};
+var HGOREV = { hak: { ad: "Bozk\u0131rda 10 ak\u0131n kazan", k: "ak", n: 10 }, huz: { ad: "Oyunculara 7 ak\u0131n yap", k: "uz", n: 7 }, has: { ad: "60 asker yeti\u015Ftir", k: "as", n: 60 } };
+var GPUAN = 50;
+var HPUAN = 200;
+var GTAM = { altin: 5 };
+var GELIS = [{ k: 0.15 }, { ak: 0.08 }, { altin: 10 }, { k: 0.25 }, { ak: 0.15 }, { tp: 1 }, { altin: 30 }];
+var BASARI = {
+  otag3: { ad: "Ota\u011F\u0131n 3. seviyede", f: (o, s) => seviye(s, "otag"), n: 3, al: 20 },
+  otag5: { ad: "Ota\u011F\u0131n 5. seviyede", f: (o, s) => seviye(s, "otag"), n: 5, al: 60 },
+  beylik: { ad: "Beylik ol", f: (o, s) => s.cag, n: 1, al: 30 },
+  devlet: { ad: "Devlet ol", f: (o, s) => s.cag, n: 2, al: 80 },
+  yildiz: { ad: "Bozk\u0131rda 15 y\u0131ld\u0131z topla", f: (o, s) => Object.values(s.yil).reduce((t, v) => t + v, 0), n: 15, al: 60 },
+  yerler: { ad: "Yedi yeri de al", f: (o, s) => Object.keys(s.yer).length, n: 7, al: 40 },
+  ordu: { ad: "80 ki\u015Filik ordu kur", f: (o, s) => erSay(s), n: 80, al: 40 },
+  tug: { ad: "400 tu\u011F topla", f: (o) => o.kupa, n: 400, al: 50 },
+  akinci: { ad: "Oyunculara 50 ak\u0131n yap", f: (o) => o.sy?.uz || 0, n: 50, al: 60 },
+  boy: { ad: "Bir boya kat\u0131l", f: (o) => o.boy ? 1 : 0, n: 1, al: 20 }
+};
+var ESYA = {
+  araba: { ad: "Erzak arabas\u0131", d: "Odun ve yiyecek", f: 30, od: { k: 0.25 }, en: 3, s: "o" },
+  kervan: { ad: "Ulu kervan", d: "Bol odun ve yiyecek", f: 80, od: { k: 0.75 }, en: 2, s: "y" },
+  kese: { ad: "Ak\xE7e kesesi", d: "Ak\xE7e", f: 60, od: { ak: 0.35 }, en: 2, s: "a" },
+  er: { ad: "G\xF6n\xFCll\xFC b\xF6l\xFCk", d: "6 m\u0131zrakl\u0131 ve 6 ok\xE7u", f: 50, od: { er: { yaya: 6, okcu: 6 } }, en: 1, s: "yaya", ot: 2 },
+  kalkan: { ad: "Bir g\xFCnl\xFCk koruma", d: "Oyuncular obana ak\u0131n edemez. Sen ak\u0131na \xE7\u0131karsan kalkar.", f: 60, en: 1, s: "kalkan" }
+};
+var PK = "com.yaylacigames.otagakin.";
+var URUN = {
+  [PK + "altin100"]: { ad: "Bir avu\xE7 alt\u0131n", altin: 100 },
+  [PK + "altin550"]: { ad: "Alt\u0131n kesesi", altin: 550 },
+  [PK + "altin1200"]: { ad: "Alt\u0131n sand\u0131\u011F\u0131", altin: 1200 },
+  [PK + "altin2600"]: { ad: "Hazine arabas\u0131", altin: 2600 },
+  [PK + "berat"]: { ad: "Sefer Berat\u0131", berat: 1, altin: 0, yedek: 450 },
+  [PK + "sandik"]: { ad: "Yola \xC7\u0131k\u0131\u015F Sand\u0131\u011F\u0131", sandik: 1, altin: 300, od: { k: 0.6, ak: 0.3, sn: "oncu" }, yedek: 300 }
+};
+var BERAT_ID = PK + "berat";
+var SANDIK_ID = PK + "sandik";
+var hazineYeni = () => ({ altin: 0, sn: "ak", sny: ["ak"], gc: { s: -1, p: 0, b: 0, al: [], alb: [] }, gv: { g: -1, L: [], b: {}, al: [], t: 0 }, hv: { h: -1, b: {}, al: [] }, gl: { g: -1, n: 0 }, es: { g: -1, n: {} }, bs: [], ilkAl: 0 });
+function ver(o, s, d, pay2) {
+  const r = odul(d, s), h = o.hz, p = {};
+  if (r.sn) {
+    if (h.sny.includes(r.sn)) {
+      delete r.sn;
+      r.altin = (r.altin || 0) + 50;
+    } else h.sny.push(r.sn);
+  }
+  h.altin += r.altin || 0;
+  for (const k of ["o", "y", "a", "tp", "er"]) if (r[k]) p[k] = r[k];
+  if (Object.keys(p).length) pay2(o, p);
+  return r;
+}
+var kar = (n) => {
+  let r = n * 48271 % 2147483647 || 1;
+  return () => (r = r * 16807 % 2147483647) / 2147483647;
+};
+function taze(o, s, t, pay2) {
+  const h = o.hz = { ...hazineYeni(), ...o.hz }, c = sayac(o, s), g = gunNo(t), hf = haftaNo(t), sz = sezonNo(t);
+  if (h.gc.s !== sz) {
+    if (h.gc.s >= 0) for (let n = 1; n <= basamak(h.gc.p); n++) {
+      if (!h.gc.al.includes(n)) ver(o, s, YOL(n), pay2);
+      if (h.gc.b && !h.gc.alb.includes(n)) ver(o, s, BERAT(n), pay2);
+    }
+    h.gc = { s: sz, p: 0, b: 0, al: [], alb: [] };
+  }
+  if (h.gv.g !== g) {
+    const z = kar(g + 7), L = Object.keys(GOREV).filter((k) => k !== "gir" && (!GOREV[k].u || GOREV[k].u(o, s))), q = ["gir"];
+    while (q.length < 4) q.push(L.splice(Math.floor(z() * L.length), 1)[0]);
+    h.gv = { g, L: q, b: c, al: [], t: 0 };
+  }
+  if (h.hv.h !== hf) h.hv = { h: hf, b: c, al: [] };
+  if (h.es.g !== g) h.es = { g, n: {} };
+  for (const q of [h.gv.b, h.hv.b]) for (const k in c) if (!(q[k] <= c[k])) q[k] = c[k];
+  return c;
+}
+var ilerle = (G, b, c) => G.n ? Math.min(G.n, Math.max(0, (c[G.k] || 0) - (b[G.k] || 0))) : 0;
+var bitti = (G, b, c) => ilerle(G, b, c) >= G.n;
+var gelisHazir = (h, t) => h.gl.g < gunNo(t);
+var gelisSira = (h, t) => h.gl.g === gunNo(t) - 1 ? h.gl.n % 7 : 0;
+function hazineIs(o, s, D2, t, pay2) {
+  const c = taze(o, s, t, pay2), h = o.hz, y = (d) => ({ od: ver(o, s, d, pay2) });
+  switch (D2.is) {
+    case "bak":
+      return {};
+    case "gelis": {
+      if (!gelisHazir(h, t)) return "Bug\xFCn\xFCn arma\u011Fan\u0131n\u0131 ald\u0131n.";
+      const i = gelisSira(h, t);
+      h.gl = { g: gunNo(t), n: i + 1 };
+      return y(GELIS[i]);
+    }
+    case "gorev": {
+      const i = D2.k;
+      if (!h.gv.L.includes(i) || h.gv.al.includes(i)) return "Bu g\xF6rev kapand\u0131.";
+      if (!bitti(GOREV[i], h.gv.b, c)) return "G\xF6rev hen\xFCz bitmedi.";
+      h.gv.al.push(i);
+      h.gc.p += GPUAN;
+      let od = {};
+      if (h.gv.al.length === 4 && !h.gv.t) {
+        h.gv.t = 1;
+        od = ver(o, s, GTAM, pay2);
+      }
+      return { puan: GPUAN, od };
+    }
+    case "hafta": {
+      const i = D2.k;
+      if (!Object.hasOwn(HGOREV, i) || h.hv.al.includes(i)) return "Bu g\xF6rev kapand\u0131.";
+      if (!bitti(HGOREV[i], h.hv.b, c)) return "G\xF6rev hen\xFCz bitmedi.";
+      h.hv.al.push(i);
+      h.gc.p += HPUAN;
+      return { puan: HPUAN, od: {} };
+    }
+    case "basari": {
+      const B2 = Object.hasOwn(BASARI, D2.k) ? BASARI[D2.k] : null;
+      if (!B2 || h.bs.includes(D2.k)) return "Bu \xF6d\xFCl al\u0131nd\u0131.";
+      if (B2.f(o, s) < B2.n) return "Hen\xFCz tamamlanmad\u0131.";
+      h.bs.push(D2.k);
+      return y({ altin: B2.al });
+    }
+    case "yol": {
+      const T = {};
+      let n = 0;
+      const top2 = (r) => {
+        n++;
+        for (const k in r) if (k === "sn") (T.snL ??= []).push(r.sn);
+        else if (k === "er") T.er = r.er;
+        else T[k] = (T[k] || 0) + r[k];
+      };
+      for (let i = 1; i <= basamak(h.gc.p); i++) {
+        if (!h.gc.al.includes(i)) {
+          h.gc.al.push(i);
+          top2(ver(o, s, YOL(i), pay2));
+        }
+        if (h.gc.b && !h.gc.alb.includes(i)) {
+          h.gc.alb.push(i);
+          top2(ver(o, s, BERAT(i), pay2));
+        }
+      }
+      return n ? { od: T } : "Al\u0131nacak \xF6d\xFCl yok.";
+    }
+    case "esya": {
+      const E = Object.hasOwn(ESYA, D2.k) ? ESYA[D2.k] : null;
+      if (!E) return "Bu e\u015Fya yok.";
+      if (E.ot && seviye(s, "otag") < E.ot) return `Bey Ota\u011F\u0131 ${E.ot}. seviyede a\xE7\u0131l\u0131r.`;
+      if ((h.es.n[D2.k] || 0) >= E.en) return "Bug\xFCnl\xFCk bu kadar. Yar\u0131n yine gel.";
+      if (h.altin < E.f) return "Alt\u0131n\u0131n yetmiyor.";
+      if (D2.k === "kalkan") {
+        if (o.kalkan > t + 12 * 36e5) return "Oban zaten koruma alt\u0131nda.";
+        o.kalkan = Math.max(o.kalkan, t) + GUN;
+      }
+      if (E.od?.er && erSay(s) + Object.values(E.od.er).reduce((a, b) => a + b, 0) > yerHesap(s)) return "Asker yerin dolu. \xD6nce \xE7ad\u0131r kur.";
+      h.altin -= E.f;
+      h.es.n[D2.k] = (h.es.n[D2.k] || 0) + 1;
+      return E.od ? y(E.od) : { od: {} };
+    }
+    case "sancak": {
+      const K = Object.hasOwn(SANCAK, D2.k) ? SANCAK[D2.k] : null;
+      if (!K) return "Bu sancak yok.";
+      if (!h.sny.includes(D2.k)) {
+        if (!K.f) return "Bu sancak sat\u0131lmaz, kazan\u0131l\u0131r.";
+        if (h.altin < K.f) return "Alt\u0131n\u0131n yetmiyor.";
+        h.altin -= K.f;
+        h.sny.push(D2.k);
+      }
+      h.sn = D2.k;
+      return { od: {} };
+    }
+    default:
+      return "Bilinmeyen i\u015F.";
+  }
+}
+function satinIsle(o, s, urun, t, pay2) {
+  taze(o, s, t, pay2);
+  const U = URUN[urun], h = o.hz;
+  if (U.berat) {
+    if (h.gc.b) return { od: ver(o, s, { altin: U.yedek }, pay2) };
+    h.gc.b = 1;
+    return { berat: 1, od: {} };
+  }
+  if (U.sandik) {
+    if (h.ilkAl) return { od: ver(o, s, { altin: U.altin + U.yedek }, pay2) };
+    h.ilkAl = 1;
+    return { od: ver(o, s, { altin: U.altin, ...U.od }, pay2) };
+  }
+  return { od: ver(o, s, { altin: U.altin }, pay2) };
+}
+
+// src/satin.js
+var import_app_store_server_library = require("@apple/app-store-server-library");
+var KOK = "MIICQzCCAcmgAwIBAgIILcX8iNLFS5UwCgYIKoZIzj0EAwMwZzEbMBkGA1UEAwwSQXBwbGUgUm9vdCBDQSAtIEczMSYwJAYDVQQLDB1BcHBsZSBDZXJ0aWZpY2F0aW9uIEF1dGhvcml0eTETMBEGA1UECgwKQXBwbGUgSW5jLjELMAkGA1UEBhMCVVMwHhcNMTQwNDMwMTgxOTA2WhcNMzkwNDMwMTgxOTA2WjBnMRswGQYDVQQDDBJBcHBsZSBSb290IENBIC0gRzMxJjAkBgNVBAsMHUFwcGxlIENlcnRpZmljYXRpb24gQXV0aG9yaXR5MRMwEQYDVQQKDApBcHBsZSBJbmMuMQswCQYDVQQGEwJVUzB2MBAGByqGSM49AgEGBSuBBAAiA2IABJjpLz1AcqTtkyJygRMc3RCV8cWjTnHcFBbZDuWmBSp3ZHtfTjjTuxxEtX/1H7YyYl3J6YRbTzBPEVoA/VhYDKX1DyxNB0cTddqXl5dvMVztK517IDvYuVTZXpmkOlEKMaNCMEAwHQYDVR0OBBYEFLuw3qFYM4iapIqZ3r6966/ayySrMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMAoGCCqGSM49BAMDA2gAMGUCMQCD6cHEFl4aXTQY2e3v9GwOAEZLuN+yRhHFD/3meoyhpmvOwgPUnPWTxnS4at+qIxUCMG1mihDK1A3UT82NQz60imOlM27jbdoXt2QfyFMm+YhidDkLF1vLUagM6BgD56KyKA==";
+var PAKET = "com.yaylacigames.otagakin";
+var UYG = 6854323748;
+var kokler = [Buffer.from(KOK, "base64")];
+if (process.env.FUNCTIONS_EMULATOR === "true" && process.env.DENEME_KOK) kokler.push(Buffer.from(process.env.DENEME_KOK, "base64"));
+var D = [import_app_store_server_library.Environment.PRODUCTION, import_app_store_server_library.Environment.SANDBOX].map((o) => new import_app_store_server_library.SignedDataVerifier(kokler, false, o, PAKET, UYG));
+async function dogrula(jws) {
+  if (typeof jws !== "string" || jws.length > 2e4) return null;
+  for (const d of D) {
+    try {
+      const t = await d.verifyAndDecodeTransaction(jws);
+      return t.transactionId && /^\d{1,30}$/.test(t.transactionId) ? t : null;
+    } catch (e) {
+    }
+  }
+  return null;
+}
+
+// src/index.js
 (0, import_app.initializeApp)();
 (0, import_v2.setGlobalOptions)({ region: "europe-west3", maxInstances: 5, memory: "512MiB", timeoutSeconds: 30, concurrency: 8 });
 var db = (0, import_firestore.getFirestore)();
@@ -1545,7 +1804,11 @@ var zar = (n) => Math.floor(Math.random() * n);
 var simdi = () => Date.now();
 var kim = (q) => q.auth?.uid || hata("\xD6nce giri\u015F yap\u0131lmal\u0131.", "unauthenticated");
 var secim = (a) => Array.isArray(a) && a.length === 2 && Number.isInteger(a[0]) && Number.isInteger(a[1]) && AD1[a[0]] && AD2[a[1]] ? [a[0], a[1]] : null;
-var yeni = () => ({ s: null, t: 0, kupa: 0, kalkan: simdi() + 24 * SAAT, n: 0, gel: [], gun: [], son: [], ad: [zar(AD1.length), zar(AD2.length)], boy: null, temiz: 1, deger: 0, yerT: 0, his: 0, ist: 0 });
+var yeni = () => ({ s: null, t: 0, kupa: 0, kalkan: simdi() + 24 * SAAT, n: 0, gel: [], gun: [], son: [], ad: [zar(AD1.length), zar(AD2.length)], boy: null, temiz: 1, deger: 0, yerT: 0, his: 0, ist: 0, sy: { uz: 0, hv: 0, yo: 0 } });
+var art = (o, k, n = 1) => {
+  o.sy = { uz: 0, hv: 0, yo: 0, ...o.sy };
+  o.sy[k] += n;
+};
 var kayit = (o) => o?.s ? temizle(JSON.parse(o.s)) : null;
 var pay = (o, d) => {
   o.n++;
@@ -1563,8 +1826,8 @@ var guncel = (o) => {
   }
   return s;
 };
-var cevap = (o) => ({ kupa: o.kupa, kalkan: o.kalkan, ad: o.ad, boy: o.boy, gel: o.gel, gun: o.gun, temiz: o.temiz, adT: o.adT || 0 });
-var vitrin = (o, s) => ({ ad: o.ad, kupa: o.kupa, kalkan: o.kalkan, ot: s ? seviye(s, "otag") : 1, cag: s?.cag || 0, boy: o.boy || "", acik: o.temiz && s ? 1 : 0, gor: simdi() });
+var cevap = (o) => ({ kupa: o.kupa, kalkan: o.kalkan, ad: o.ad, boy: o.boy, gel: o.gel, gun: o.gun, temiz: o.temiz, adT: o.adT || 0, hz: o.hz || null, sy: o.sy || null });
+var vitrin = (o, s) => ({ ad: o.ad, kupa: o.kupa, kalkan: o.kalkan, ot: s ? seviye(s, "otag") : 1, cag: s?.cag || 0, boy: o.boy || "", acik: o.temiz && s ? 1 : 0, gor: simdi(), sn: o.hz?.sn || "ak" });
 var esitle = (0, import_https.onCall)(async (q) => {
   const u = kim(q), g = q.data?.s ? temizle(q.data.s) : null;
   if (q.data?.s && (!g || JSON.stringify(g).length > 2e4)) hata("Oba kayd\u0131 bozuk.", "invalid-argument");
@@ -1586,6 +1849,7 @@ var esitle = (0, import_https.onCall)(async (q) => {
     }
     if (g || eski) {
       const s = geri ? eski : g;
+      taze(o, s, simdi(), pay);
       o.gel = o.gel.filter((x) => x.n > s.gl);
       t.set(O(u), o);
       t.set(P(u), vitrin(o, s));
@@ -1645,6 +1909,7 @@ var akinBitir = (0, import_https.onCall)(async (q) => {
     const er = kayip(sp, b.sag), son = { yildiz: b.yildiz, yikim: b.yikim, zafer: b.zafer, er, od: {}, kupa: 0, kupaV: 0 };
     if (ad.tur === "hisar") {
       const y = bB.data();
+      art(o, "hv");
       pay(o, { er, od: 1 });
       if (y?.uid.includes(u)) {
         const h = y.his;
@@ -1657,7 +1922,7 @@ var akinBitir = (0, import_https.onCall)(async (q) => {
           if (h.can <= 1e-3) {
             const od = { o: 500 * h.sv, y: 500 * h.sv, a: 160 * h.sv, tp: 1 };
             son.dustu = 1;
-            const D = Object.keys(h.vur).filter((x) => y.uid.includes(x)), R = await Promise.all(D.filter((x) => x !== u).map((x) => t.get(O(x))));
+            const D2 = Object.keys(h.vur).filter((x) => y.uid.includes(x)), R = await Promise.all(D2.filter((x) => x !== u).map((x) => t.get(O(x))));
             pay(o, { ...od, his: h.sv });
             for (const r of R) if (r.exists) {
               const z = r.data();
@@ -1689,6 +1954,7 @@ var akinBitir = (0, import_https.onCall)(async (q) => {
         t.update(P(ad.sav), { kupa: v.kupa, kalkan: v.kalkan });
         o.son = [ad.sav, ...o.son.filter((x) => x !== ad.sav)].slice(0, 6);
       }
+      art(o, "uz");
       o.kupa += son.kupa;
       if (v) o.kalkan = 0;
       pay(o, { ...son.od, er });
@@ -1698,6 +1964,7 @@ var akinBitir = (0, import_https.onCall)(async (q) => {
         if (g) g.oc = 1;
       }
       t.update(P(u), { kupa: o.kupa, kalkan: o.kalkan });
+      if (o.boy) t.update(B(o.boy), { [`uye.${u}.kupa`]: o.kupa, top: import_firestore.FieldValue.increment(son.kupa) });
     }
     t.set(O(u), o);
     t.update(A(id), { dur: "bitti", kayit: JSON.stringify(L), son });
@@ -1706,9 +1973,13 @@ var akinBitir = (0, import_https.onCall)(async (q) => {
 });
 var hisar = (sv) => ({ sv, can: 2 + sv * 1.5, mx: 2 + sv * 1.5, vur: {} });
 var kodYap = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPRSTUVYZ23456789"[zar(29)]).join("");
+var topla = (b) => {
+  b.top = b.uid.reduce((t, x) => t + (b.uye[x]?.kupa || 0), 0);
+  return b;
+};
 var uyeAd = (o) => ({ ad: o.ad, kupa: o.kupa, gor: simdi() });
 var boy = (0, import_https.onCall)(async (q) => {
-  const u = kim(q), D = q.data || {}, is = D.is;
+  const u = kim(q), D2 = q.data || {}, is = D2.is;
   if (is === "ara") {
     const L = await db.collection("boy").where("acik", "==", 1).limit(20).get();
     return { L: L.docs.map((d) => {
@@ -1729,8 +2000,8 @@ var boy = (0, import_https.onCall)(async (q) => {
     return { id, sp, od: {}, tur: "hisar" };
   }
   let kodId = null;
-  if (is === "katil" && D.kod) {
-    const k = await db.collection("boy").where("kod", "==", String(D.kod).toUpperCase().slice(0, 6)).limit(1).get();
+  if (is === "katil" && D2.kod) {
+    const k = await db.collection("boy").where("kod", "==", String(D2.kod).toUpperCase().slice(0, 6)).limit(1).get();
     if (k.empty) hata("Bu kodda bir boy yok.", "not-found");
     kodId = k.docs[0].id;
   }
@@ -1740,16 +2011,16 @@ var boy = (0, import_https.onCall)(async (q) => {
     const o = dO.data();
     if (is === "kur") {
       if (o.boy) hata("Zaten bir boydas\u0131n.");
-      const ad = secim(D.ad) || hata("Boy ad\u0131 se\xE7.", "invalid-argument"), id2 = db.collection("boy").doc().id, b2 = { ad, kod: kodYap(), acik: 1, bas: u, uid: [u], uye: { [u]: uyeAd(o) }, ist: {}, mes: [], his: hisar(1), t: simdi() };
+      const ad = secim(D2.ad) || hata("Boy ad\u0131 se\xE7.", "invalid-argument"), id2 = db.collection("boy").doc().id, b2 = { ad, kod: kodYap(), acik: 1, bas: u, uid: [u], uye: { [u]: uyeAd(o) }, ist: {}, mes: [], his: hisar(1), t: simdi() };
       o.boy = id2;
-      t.set(B(id2), b2);
+      t.set(B(id2), topla(b2));
       t.set(O(u), o);
       t.update(P(u), { boy: id2 });
       return { boy: id2 };
     }
     if (is === "katil") {
       if (o.boy) hata("\xD6nce boyundan ayr\u0131l.");
-      const id2 = kodId || String(D.id || "");
+      const id2 = kodId || String(D2.id || "");
       if (!/^[A-Za-z0-9]{10,40}$/.test(id2)) hata("Boy bulunamad\u0131.", "invalid-argument");
       const b2 = (await t.get(B(id2))).data();
       if (!b2 || !kodId && !b2.acik) hata("Boy bulunamad\u0131.", "not-found");
@@ -1758,7 +2029,7 @@ var boy = (0, import_https.onCall)(async (q) => {
       b2.uye[u] = uyeAd(o);
       b2.acik = b2.uid.length < BOY_EN ? 1 : 0;
       o.boy = id2;
-      t.set(B(id2), b2);
+      t.set(B(id2), topla(b2));
       t.set(O(u), o);
       t.update(P(u), { boy: id2 });
       return { boy: id2 };
@@ -1781,28 +2052,28 @@ var boy = (0, import_https.onCall)(async (q) => {
     if (is === "ayril") {
       cik(u);
       o.boy = null;
-      if (b.uid.length) t.set(B(id), b);
+      if (b.uid.length) t.set(B(id), topla(b));
       else t.delete(B(id));
       t.set(O(u), o);
       t.update(P(u), { boy: "" });
       return { boy: null };
     }
     if (is === "cikar") {
-      if (b.bas !== u || D.kim === u || !b.uid.includes(D.kim)) hata("Bunu yaln\u0131z boy beyi yapabilir.");
-      const x = await t.get(O(D.kim));
-      cik(D.kim);
+      if (b.bas !== u || D2.kim === u || !b.uid.includes(D2.kim)) hata("Bunu yaln\u0131z boy beyi yapabilir.");
+      const x = await t.get(O(D2.kim));
+      cik(D2.kim);
       if (x.exists) {
-        t.update(O(D.kim), { boy: null });
-        t.update(P(D.kim), { boy: "" });
+        t.update(O(D2.kim), { boy: null });
+        t.update(P(D2.kim), { boy: "" });
       }
-      t.set(B(id), b);
+      t.set(B(id), topla(b));
       return { boy: id };
     }
     b.uye[u] = uyeAd(o);
     if (is === "mesaj") {
-      if (!Number.isInteger(D.m) || !MESAJ[D.m]) hata("Mesaj se\xE7.", "invalid-argument");
+      if (!Number.isInteger(D2.m) || !MESAJ[D2.m]) hata("Mesaj se\xE7.", "invalid-argument");
       if (b.mes.filter((m) => m.u === u && simdi() - m.t < 6e4).length > 4) hata("Biraz bekle, sonra yaz.");
-      b.mes = [...b.mes, { u, m: D.m, t: simdi() }].slice(-30);
+      b.mes = [...b.mes, { u, m: D2.m, t: simdi() }].slice(-30);
     } else if (is === "iste") {
       if (simdi() - (o.ist || 0) < 6 * SAAT) hata(`${Math.ceil((o.ist + 6 * SAAT - simdi()) / 6e4)} dakika sonra yeniden isteyebilirsin.`);
       const s = guncel(o);
@@ -1811,26 +2082,27 @@ var boy = (0, import_https.onCall)(async (q) => {
       b.ist[u] = { n: Math.min(ISTEK_EN, yerHesap(s) - erSay(s)), al: 0, ver: {}, t: simdi() };
       t.set(O(u), o);
     } else if (is === "yolla") {
-      const w = b.ist[D.kim];
-      if (!w || D.kim === u) hata("Bu istek kapanm\u0131\u015F.");
-      if (!ERLER.includes(D.tur)) hata("Asker se\xE7.", "invalid-argument");
-      const s = guncel(o), n = Math.min(VER_EN - (w.ver[u] || 0), w.n - w.al, s?.er[D.tur] || 0);
+      const w = b.ist[D2.kim];
+      if (!w || D2.kim === u) hata("Bu istek kapanm\u0131\u015F.");
+      if (!ERLER.includes(D2.tur)) hata("Asker se\xE7.", "invalid-argument");
+      const s = guncel(o), n = Math.min(VER_EN - (w.ver[u] || 0), w.n - w.al, s?.er[D2.tur] || 0);
       if (n < 1) hata("Yollayacak asker kalmad\u0131.");
-      const x = await t.get(O(D.kim));
+      const x = await t.get(O(D2.kim));
       if (!x.exists) hata("Bu istek kapanm\u0131\u015F.");
       const v = x.data();
-      pay(o, { er: { [D.tur]: -n }, a: 3 * n });
-      pay(v, { er: { [D.tur]: n } });
-      gunluk(v, { yon: "asker", ad: o.ad, n, tur: D.tur });
+      art(o, "yo", n);
+      pay(o, { er: { [D2.tur]: -n }, a: 3 * n });
+      pay(v, { er: { [D2.tur]: n } });
+      gunluk(v, { yon: "asker", ad: o.ad, n, tur: D2.tur });
       w.al += n;
       w.ver[u] = (w.ver[u] || 0) + n;
-      if (w.al >= w.n) delete b.ist[D.kim];
+      if (w.al >= w.n) delete b.ist[D2.kim];
       t.set(O(u), o);
-      t.set(O(D.kim), v);
-      t.set(B(id), b);
+      t.set(O(D2.kim), v);
+      t.set(B(id), topla(b));
       return cevap(o);
     } else if (is !== "bak") hata("Bilinmeyen i\u015F.", "invalid-argument");
-    t.set(B(id), b);
+    t.set(B(id), topla(b));
     return { boy: id };
   });
 });
@@ -1857,15 +2129,67 @@ var sil = (0, import_https.onCall)(async (q) => {
       await w.commit();
     }
   }
+  for (const d of (await db.collection("satis").where("u", "==", u).get()).docs) await d.ref.update({ u: "" });
   await db.batch().delete(O(u)).delete(P(u)).commit();
   await (0, import_auth.getAuth)().deleteUser(u);
   return { tamam: 1 };
+});
+var hazine = (0, import_https.onCall)(async (q) => {
+  const u = kim(q), D2 = q.data || {};
+  return db.runTransaction(async (t) => {
+    const o = (await t.get(O(u))).data(), s = guncel(o);
+    if (!s) hata("\xD6nce oban kaydedilmeli.");
+    const r = hazineIs(o, s, D2, simdi(), pay);
+    if (typeof r === "string") hata(r);
+    t.set(O(u), o);
+    t.update(P(u), { sn: o.hz.sn, kalkan: o.kalkan });
+    return { ...cevap(o), ...r };
+  });
+});
+var satin = (0, import_https.onCall)(async (q) => {
+  const u = kim(q), d = await dogrula(q.data?.jws).catch(() => null);
+  if (!d || !Object.hasOwn(URUN, d.productId)) hata("Sat\u0131n alma do\u011Frulanamad\u0131.", "invalid-argument");
+  if (d.revocationDate) hata("Bu sat\u0131n alma iade edilmi\u015F.");
+  const R = db.doc("satis/" + d.transactionId);
+  return db.runTransaction(async (t) => {
+    const [x, y] = await Promise.all([t.get(R), t.get(O(u))]), o = y.data(), s = guncel(o);
+    if (!s) hata("\xD6nce oban kaydedilmeli.");
+    if (x.exists) return { ...cevap(o), od: {}, eski: 1 };
+    const r = satinIsle(o, s, d.productId, simdi(), pay);
+    t.set(R, { u, urun: d.productId, t: simdi(), ort: d.environment, adet: 1 });
+    t.set(O(u), o);
+    t.update(P(u), { sn: o.hz.sn });
+    return { ...cevap(o), ...r };
+  });
+});
+var bel = {};
+var liste = async (k, f) => {
+  if (!bel[k] || simdi() - bel[k].t > 6e4) bel[k] = { t: simdi(), L: await f() };
+  return bel[k].L;
+};
+var sirala = (0, import_https.onCall)(async (q) => {
+  const u = kim(q), say3 = async (c, a, v) => (await db.collection(c).where(a, ">", v).count().get()).data().count + 1;
+  if (q.data?.tur === "boy") {
+    const L2 = await liste("boy", async () => (await db.collection("boy").orderBy("top", "desc").limit(50).get()).docs.map((d) => {
+      const b2 = d.data();
+      return { id: d.id, ad: b2.ad, kupa: b2.top, n: b2.uid.length, sv: b2.his.sv };
+    })), o = (await O(u).get()).data(), b = o?.boy ? (await B(o.boy).get()).data() : null;
+    return { L: L2, ben: b ? { id: o.boy, ad: b.ad, kupa: b.top || 0, n: b.uid.length, sv: b.his.sv, sira: await say3("boy", "top", b.top || 0) } : null };
+  }
+  const L = await liste("oba", async () => (await db.collection("oba").orderBy("kupa", "desc").limit(50).get()).docs.map((d) => {
+    const p2 = d.data();
+    return { id: d.id, ad: p2.ad, kupa: p2.kupa, ot: p2.ot, sn: p2.sn || "ak" };
+  })), p = (await P(u).get()).data();
+  return { L, ben: p ? { id: u, ad: p.ad, kupa: p.kupa, ot: p.ot, sn: p.sn || "ak", sira: await say3("oba", "kupa", p.kupa) } : null };
 });
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   akinBitir,
   boy,
   esitle,
+  hazine,
   rakip,
-  sil
+  satin,
+  sil,
+  sirala
 });

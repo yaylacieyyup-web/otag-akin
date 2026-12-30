@@ -1,6 +1,6 @@
 {"indexes":[],"fieldOverrides":[
 {"collectionGroup":"akin","fieldPath":"yok","ttl":true,"indexes":[]},
 {"collectionGroup":"akin","fieldPath":"sp","indexes":[]},{"collectionGroup":"akin","fieldPath":"kayit","indexes":[]},{"collectionGroup":"akin","fieldPath":"son","indexes":[]},
-{"collectionGroup":"oyuncu","fieldPath":"s","indexes":[]},{"collectionGroup":"oyuncu","fieldPath":"gel","indexes":[]},{"collectionGroup":"oyuncu","fieldPath":"gun","indexes":[]},
+{"collectionGroup":"oyuncu","fieldPath":"s","indexes":[]},{"collectionGroup":"oyuncu","fieldPath":"gel","indexes":[]},{"collectionGroup":"oyuncu","fieldPath":"gun","indexes":[]},{"collectionGroup":"oyuncu","fieldPath":"hz","indexes":[]},
 {"collectionGroup":"boy","fieldPath":"uye","indexes":[]},{"collectionGroup":"boy","fieldPath":"his","indexes":[]},{"collectionGroup":"boy","fieldPath":"mes","indexes":[]},{"collectionGroup":"boy","fieldPath":"ist","indexes":[]}
 ]}

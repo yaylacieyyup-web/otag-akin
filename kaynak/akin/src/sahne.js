@@ -207,3 +207,15 @@ export class Oba {
 let gB = 0; const SR = V(-62, 78, 40);
 export function golgeAyar(K, enboy) { const r = Math.min(62, Math.max(26, K.d * (enboy < 1 ? 0.62 : 0.95))), b = Math.ceil(r / 6) * 6, s = sun.shadow.camera, t = 4; if (b !== gB) { gB = b; s.left = s.bottom = -b; s.right = s.top = b; s.updateProjectionMatrix(); } const x = b >= 60 ? 0 : Math.round(K.x / t) * t, z = b >= 60 ? 6 : Math.round(K.z / t) * t; sun.target.position.set(x, 0, z); sun.position.set(x + SR.x, SR.y, z + SR.z); }
 export function suTik(dt) { wind.value += dt; if (su) su.material.normalMap.offset.y -= dt * 0.05; }
+
+// Otağın yanındaki sancak: k görünüş (z zemin, r damga, kn kenar), p damganın çizimi
+let snc = null; const sncT = { v: 0 };
+export function sancakDik(k, p, x, z) {
+  if (snc) { scene.remove(snc); snc.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); snc = null; } if (!k) return;
+  const c = document.createElement('canvas'); c.width = 160; c.height = 256; const g = c.getContext('2d'); g.fillStyle = k.z; g.beginPath(); g.moveTo(0, 0); g.lineTo(160, 0); g.lineTo(160, 206); g.lineTo(80, 256); g.lineTo(0, 206); g.fill(); if (k.kn) { g.strokeStyle = k.kn; g.lineWidth = 16; g.stroke(); g.fillStyle = k.kn; g.fillRect(0, 0, 160, 12); }
+  g.fillStyle = k.r; g.save(); g.translate(20, 48); g.scale(5, 5); g.fill(new Path2D(p)); g.restore(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+  const m = new T.MeshStandardMaterial({ map: t, side: T.DoubleSide, alphaTest: 0.5, roughness: 0.9 }); m.onBeforeCompile = (s) => { s.uniforms.zmn = sncT; s.vertexShader = 'uniform float zmn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ast = 0.5 - uv.y * 0.5; transformed.z += sin(zmn * 2.6 + uv.y * 5.0 + uv.x * 2.0) * 0.32 * ast;'); };
+  const a = new T.MeshStandardMaterial({ color: 0x4a3423, roughness: 0.85 }), s = new T.MeshStandardMaterial({ color: 0xc9983a, roughness: 0.4, metalness: 0.7 }), kt = new T.Group(), bz = new T.Mesh(new T.PlaneGeometry(2.3, 3.7, 6, 10), m), dr = new T.Mesh(new T.CylinderGeometry(0.09, 0.12, 8.4, 8), a), kl = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 2.7, 6).rotateZ(Math.PI / 2), a), tp = new T.Mesh(new T.SphereGeometry(0.24, 12, 8), s);
+  dr.position.y = 4.2; kl.position.set(0, 7.7, 0.12); tp.position.y = 8.5; bz.position.set(0, 5.8, 0.2); kt.add(dr, kl, tp, bz); kt.traverse((o) => { if (o.isMesh) o.castShadow = true; }); kt.position.set(x, 0, z); kt.rotation.x = -0.04; snc = kt; scene.add(kt);
+}
+export const sancakTik = (t) => { sncT.v = t; };

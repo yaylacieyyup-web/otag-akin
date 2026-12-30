@@ -1,0 +1,15 @@
+name: Uygulama içi ürünler
+on: workflow_dispatch
+jobs:
+  urunler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ürünleri oluştur ya da tamamla
+        env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 uygulama/scripts/urunler.py

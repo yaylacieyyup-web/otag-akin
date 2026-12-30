@@ -1,0 +1,8 @@
+[
+  { "id": "altin100", "ad": "Bir Avuç Altın", "d": "100 altın", "tl": 39.99, "not": "100 oyun altini. Pazar > Altin ekranindan alinir." },
+  { "id": "altin550", "ad": "Altın Kesesi", "d": "550 altın", "tl": 179.99, "not": "550 oyun altini. Pazar > Altin ekranindan alinir." },
+  { "id": "altin1200", "ad": "Altın Sandığı", "d": "1200 altın", "tl": 349.99, "not": "1200 oyun altini. Pazar > Altin ekranindan alinir." },
+  { "id": "altin2600", "ad": "Hazine Arabası", "d": "2600 altın", "tl": 699.99, "not": "2600 oyun altini. Pazar > Altin ekranindan alinir." },
+  { "id": "berat", "ad": "Sefer Beratı", "d": "Bu seferin üst ödül sırasını açar", "tl": 149.99, "not": "28 gunluk seferin ikinci odul sirasini acar, kendiliginden yenilenmez. Sefer > Sefer Berati." },
+  { "id": "sandik", "ad": "Yola Çıkış Sandığı", "d": "300 altın, erzak, akçe ve Öncü Sancağı", "tl": 79.99, "not": "Icerigi belli baslangic paketi. Pazar > Altin ekranindan alinir." }
+]
