@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Yazma yetkisi yalnız sunucudadır.
+    match /oba/{u} { allow get: if request.auth != null; allow list: if request.auth != null && request.query.limit <= 50; }
+    match /akin/{i} { allow get: if request.auth != null && (resource.data.sal == request.auth.uid || resource.data.sav == request.auth.uid); }
+    match /boy/{b} { allow get: if request.auth != null && request.auth.uid in resource.data.uid; }
+    match /{h=**} { allow write: if false; }
+  }
+}
