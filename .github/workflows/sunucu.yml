@@ -1,0 +1,30 @@
+name: Sunucuyu yükle
+# Yalnızca elle başlatılır. Google izni sunucu/izin.sh ile verilir; depoda anahtar yoktur.
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: sunucu
+  cancel-in-progress: false
+jobs:
+  yukle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Yükleme aracını kur
+        run: npm install -g --no-audit --no-fund --loglevel=error firebase-tools@14.27.0
+      - name: Google'a bağlan
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: projects/132935059798/locations/global/workloadIdentityPools/github/providers/otag-akin
+          service_account: github-yukle@otag-81d4d.iam.gserviceaccount.com
+      - name: Sunucuyu yükle
+        run: bash sunucu/yukle.sh
