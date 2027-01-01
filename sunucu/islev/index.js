@@ -566,6 +566,7 @@ var Savas = class {
       u.dm *= 2 * g.dm;
       this.komEr = u;
       this.komSure = g.sure;
+      this.don_ = { kor: g.kor || 0, sav: g.sav || 0, oz: g.oz || "", n: 0 };
     }
     this.n0 = this.er.filter((u) => u.taraf === this.oy && !u.g.nob && !u.K.arac).length;
     if (ek2.savun) {
@@ -819,7 +820,7 @@ var Savas = class {
     if (this.ar.length && this.adim % 10 === 0) this.bolge(u);
     if (B2.t > 0 && (B2.t -= ADIM) <= 0) {
       let n = 0, y = null;
-      for (const f of this.er) if (f.hp > 0 && f.taraf !== u.taraf && n < 4 && on(f, (K.at ? 3.6 : 3) + (f.K.arac ? 1.2 : 0), 0.1)) {
+      for (const f of this.er) if (f.hp > 0 && f.taraf !== u.taraf && n < 4 + this.don_.sav && on(f, (K.at ? 3.6 : 3) + (f.K.arac ? 1.2 : 0), 0.1)) {
         n++;
         this.hasar({ ...u, K: { ...K, ok: 0 } }, f, "er", 1);
       }
@@ -1082,7 +1083,12 @@ var Savas = class {
     const d = u.g.dz;
     let k = d === "kalkan" ? ok ? 0.45 : 0.78 : d === "kama" ? 1.2 : d === "hilal" ? 1.08 : 1;
     if (this.gucte(u, "tunga")) k *= 0.4;
-    if (this.bey && u === this.komEr) k *= 0.55;
+    if (u === this.komEr) {
+      const q = this.don_;
+      if (this.bey) k *= 0.55;
+      k *= 1 - q.kor;
+      if (q.oz === "hakan" && u.hp < u.mx / 2) k *= 0.7;
+    }
     if (u.K.arac && ok) k *= 0.3;
     return k;
   }
@@ -1100,6 +1106,8 @@ var Savas = class {
   hasar(u, h, tur, dal) {
     let d = u.dm * (0.85 + 0.3 * this.zar()) * dal;
     if (this.gucte(u, "aybars")) d *= 1.45;
+    const pen = u.kom && tur === "er" && this.don_.oz === "dogan" && ++this.don_.n % 4 === 0;
+    if (pen) d *= 2;
     if (tur === "er") {
       if (h.hp <= 0) return;
       if (u.K.ust.includes(h.t)) d *= USTUN;
@@ -1108,8 +1116,8 @@ var Savas = class {
       if (h.taraf && this.t > 0) h.g.sars = this.t;
       if (h.hp <= 0) {
         h.hp = 0;
-        this.olay.push({ t: "ol", u: h, k: u });
-      } else this.olay.push({ t: "yara", u: h, k: u });
+        this.olay.push({ t: "ol", u: h, k: u, d, pen });
+      } else this.olay.push({ t: "yara", u: h, k: u, d, pen });
     } else this.yik(h, d * u.K.bina * (this.gucte(u, "bozan") ? 2.5 : 1) * (tur === "duvar" && this.oba.cit > 2 && !u.K.arac ? 0.5 : 1), tur, u);
   }
   yik(h, d, tur, u) {
@@ -1445,22 +1453,23 @@ var SANCAK = {
   oncu: { ad: "\xD6nc\xFC Sanca\u011F\u0131", z: "#205361", r: "#ffd98a", s: "hucum", kn: "#ffd98a", n: "Yola \xC7\u0131k\u0131\u015F Sand\u0131\u011F\u0131\u2019ndan \xE7\u0131kar" }
 };
 var TAKIM_N = "Akdo\u011Fan Tak\u0131m\u0131 ile gelir";
-var dz = (y, L) => Object.fromEntries(L.map(([ad, v, f], i) => [y + i, { y, i, ad, v, ...f ? { f } : i ? { n: TAKIM_N } : {} }]));
+var dz = (y, L) => Object.fromEntries(L.map(([ad, v, f, sv], i) => [y + i, { y, i, ad, v, ...sv ? { sv } : {}, ...f ? { f } : i ? { n: TAKIM_N } : {} }]));
 var DONANIM = {
-  ...dz("kl", [["Er K\u0131l\u0131c\u0131", 0], ["Bozk\u0131r K\u0131l\u0131c\u0131", 5, 100], ["K\u0131z\u0131l Kabza", 10, 240], ["Kurt Ba\u015Fl\u0131 K\u0131l\u0131\xE7", 16, 480], ["Hakan K\u0131l\u0131c\u0131", 24, 900], ["Akdo\u011Fan K\u0131l\u0131c\u0131", 20]]),
-  ...dz("zr", [["Deri Z\u0131rh", 0], ["Pullu Z\u0131rh", 5, 100], ["Demir Z\u0131rh", 10, 240], ["Tun\xE7 Z\u0131rh", 16, 480], ["Hakan Z\u0131rh\u0131", 24, 900], ["Akdo\u011Fan Z\u0131rh\u0131", 20]]),
-  ...dz("tl", [["Sade Tulga", 0], ["T\xFCyl\xFC Tulga", 3, 70], ["K\xFCrkl\xFC Tulga", 6, 180], ["Kartal Tulga", 10, 380], ["Hakan Tulgas\u0131", 15, 720], ["Akdo\u011Fan Tulgas\u0131", 12]]),
-  ...dz("pl", [["Pelerinsiz", 0], ["Ke\xE7e Pelerin", 5, 80], ["Al Pelerin", 10, 200], ["Kurt Postu", 16, 420], ["Hakan Pelerini", 24, 800], ["Akdo\u011Fan Pelerini", 20]])
+  ...dz("kl", [["Er K\u0131l\u0131c\u0131", 0], ["Bozk\u0131r K\u0131l\u0131c\u0131", 10, 100], ["K\u0131z\u0131l Kabza", 20, 240, 1], ["Kurt Ba\u015Fl\u0131 K\u0131l\u0131\xE7", 32, 480, 1], ["Hakan K\u0131l\u0131c\u0131", 45, 900, 2], ["Akdo\u011Fan K\u0131l\u0131c\u0131", 45, 0, 2]]),
+  ...dz("zr", [["Deri Z\u0131rh", 0], ["Pullu Z\u0131rh", 6, 100], ["Demir Z\u0131rh", 12, 240], ["Tun\xE7 Z\u0131rh", 18, 480], ["Hakan Z\u0131rh\u0131", 25, 900], ["Akdo\u011Fan Z\u0131rh\u0131", 25]]),
+  ...dz("tl", [["Sade Tulga", 0], ["T\xFCyl\xFC Tulga", 6, 70], ["K\xFCrkl\xFC Tulga", 12, 180], ["Kartal Tulga", 18, 380], ["Hakan Tulgas\u0131", 25, 720], ["Akdo\u011Fan Tulgas\u0131", 25]]),
+  ...dz("pl", [["Pelerinsiz", 0], ["Ke\xE7e Pelerin", 8, 80], ["Al Pelerin", 15, 200], ["Kurt Postu", 22, 420], ["Hakan Pelerini", 30, 800], ["Akdo\u011Fan Pelerini", 30]])
 };
 var DN0 = { kl: 0, zr: 0, tl: 0, pl: 0 };
 var dnTemiz = (d) => Object.fromEntries(Object.keys(DN0).map((y) => [y, DONANIM[y + d?.[y]] ? d[y] : 0]));
+var TAKIM_GUC = { hakan: { i: 4, ad: "Hakan Duru\u015Fu", d: "Can\u0131 yar\u0131n\u0131n alt\u0131na inen bey %30 daha az yaralan\u0131r." }, dogan: { i: 5, ad: "Do\u011Fan Pen\xE7esi", d: "Beyin her d\xF6rd\xFCnc\xFC vuru\u015Fu iki kat i\u015Fler." } };
 var dnGuc = (d) => {
-  const q = dnTemiz(d), v = (y) => DONANIM[y + q[y]].v / 100;
-  return { dm: 1 + v("kl"), hp: (1 + v("zr")) * (1 + v("tl")), sure: 1 + v("pl") };
+  const q = dnTemiz(d), X = (y) => DONANIM[y + q[y]], v = (y) => X(y).v / 100;
+  return { dm: 1 + v("kl"), hp: 1 + v("tl"), sure: 1 + v("pl"), kor: v("zr"), sav: X("kl").sv || 0, oz: Object.keys(TAKIM_GUC).find((k) => Object.values(q).every((i) => i === TAKIM_GUC[k].i)) || "" };
 };
 var dnUygula = (g, d) => {
   const q = dnGuc(d);
-  return { hp: g.hp * q.hp, dm: g.dm * q.dm, sure: g.sure * q.sure };
+  return { ...q, hp: g.hp * q.hp, dm: g.dm * q.dm, sure: g.sure * q.sure };
 };
 var odul = (d, s) => {
   const en = ambar(s), y = (v) => Math.round(en * v / 10) * 10, r = {};

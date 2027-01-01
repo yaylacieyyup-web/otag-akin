@@ -60,7 +60,7 @@ export class Savas {
     }
     for (const a of oba.as) this.bolukKur(1, a.t, a.n, a.x, a.z, 0, a.akinci).nob = a.nob;
     const BZ = this.boluk.filter((b) => b.taraf === this.oy && !b.nob && !ASKER[b.t].arac), kb = BZ.find((q) => q.t === KOMUTAN[this.kom]?.t) || BZ[0];
-    if (this.kom && kb) { const u = kb.L[0], g = ek.komG || { hp: 1, dm: 1, sure: 1 }; u.kom = this.kom; u.hp = u.mx = u.mx * 6 * g.hp; u.dm *= 2 * g.dm; this.komEr = u; this.komSure = g.sure; }
+    if (this.kom && kb) { const u = kb.L[0], g = ek.komG || { hp: 1, dm: 1, sure: 1 }; u.kom = this.kom; u.hp = u.mx = u.mx * 6 * g.hp; u.dm *= 2 * g.dm; this.komEr = u; this.komSure = g.sure; this.don_ = { kor: g.kor || 0, sav: g.sav || 0, oz: g.oz || '', n: 0 }; }
     this.n0 = this.er.filter((u) => u.taraf === this.oy && !u.g.nob && !u.K.arac).length;
     if (ek.savun) { this.basladi = true; for (const b of this.boluk) if (!b.taraf) b.emir = { tip: 'hucum' }; }
   }
@@ -166,7 +166,7 @@ export class Savas {
   beyAdim(u) {
     const B = this.bey, K = u.K, on = (h, r, c) => { const x = h.x - u.x, z = h.z - u.z, s = Math.hypot(x, z); return s < r && (s < 1.2 || (x * Math.sin(u.yaw) + z * Math.cos(u.yaw)) / s > c); }; B.vur -= ADIM; if (this.ar.length && this.adim % 10 === 0) this.bolge(u);
     if (B.t > 0 && (B.t -= ADIM) <= 0) { // kılıç indi
-      let n = 0, y = null; for (const f of this.er) if (f.hp > 0 && f.taraf !== u.taraf && n < 4 && on(f, (K.at ? 3.6 : 3) + (f.K.arac ? 1.2 : 0), 0.1)) { n++; this.hasar({ ...u, K: { ...K, ok: 0 } }, f, 'er', 1); }
+      let n = 0, y = null; for (const f of this.er) if (f.hp > 0 && f.taraf !== u.taraf && n < 4 + this.don_.sav && on(f, (K.at ? 3.6 : 3) + (f.K.arac ? 1.2 : 0), 0.1)) { n++; this.hasar({ ...u, K: { ...K, ok: 0 } }, f, 'er', 1); }
       if (!n && !u.taraf) { for (const w of this.duvar) if (w.hp > 0 && on(w, 4, 0.1)) y = [w, 'duvar']; for (const b of this.yapi) if (b.hp > 0 && on(b, b.r + 2.6, 0.2)) y = [b, 'yapi']; if (y) this.hasar(u, y[0], y[1], 1.5); }
     }
     if (B.vur > 0 && u.cd <= 0) {
@@ -233,7 +233,7 @@ export class Savas {
   }
   menzil(u) { return u.K.ok ? u.K.me * (this.hv === 'sis' && !u.K.tas ? 0.7 : 1) + (u.bl === 'tepe' ? 6 : 0) : u.K.me; }
   gizli(f, d) { return f.bl === 'orman' && d > 9; }
-  yaraK(u, ok) { const d = u.g.dz; let k = d === 'kalkan' ? (ok ? 0.45 : 0.78) : d === 'kama' ? 1.2 : d === 'hilal' ? 1.08 : 1; if (this.gucte(u, 'tunga')) k *= 0.4; if (this.bey && u === this.komEr) k *= 0.55; if (u.K.arac && ok) k *= 0.3; return k; }
+  yaraK(u, ok) { const d = u.g.dz; let k = d === 'kalkan' ? (ok ? 0.45 : 0.78) : d === 'kama' ? 1.2 : d === 'hilal' ? 1.08 : 1; if (this.gucte(u, 'tunga')) k *= 0.4; if (u === this.komEr) { const q = this.don_; if (this.bey) k *= 0.55; k *= 1 - q.kor; if (q.oz === 'hakan' && u.hp < u.mx / 2) k *= 0.7; } if (u.K.arac && ok) k *= 0.3; return k; }
   vurus(u, h, tur) { // tur: 'er' | 'yapi' | 'duvar' | 'yer'
     this.don(u, Math.atan2(h.x - u.x, h.z - u.z), 10);
     if (u.cd > 0) return; const hz = this.gucte(u, 'aybars') ? 0.75 : 1;
@@ -241,11 +241,11 @@ export class Savas {
   }
   hasar(u, h, tur, dal) {
     let d = u.dm * (0.85 + 0.3 * this.zar()) * dal;
-    if (this.gucte(u, 'aybars')) d *= 1.45;
+    if (this.gucte(u, 'aybars')) d *= 1.45; const pen = u.kom && tur === 'er' && this.don_.oz === 'dogan' && ++this.don_.n % 4 === 0; if (pen) d *= 2;
     if (tur === 'er') {
       if (h.hp <= 0) return; if (u.K.ust.includes(h.t)) d *= USTUN; d *= this.yaraK(h, u.K.ok);
       h.hp -= d; if (h.taraf && this.t > 0) h.g.sars = this.t;
-      if (h.hp <= 0) { h.hp = 0; this.olay.push({ t: 'ol', u: h, k: u }); } else this.olay.push({ t: 'yara', u: h, k: u });
+      if (h.hp <= 0) { h.hp = 0; this.olay.push({ t: 'ol', u: h, k: u, d, pen }); } else this.olay.push({ t: 'yara', u: h, k: u, d, pen });
     } else this.yik(h, d * u.K.bina * (this.gucte(u, 'bozan') ? 2.5 : 1) * (tur === 'duvar' && this.oba.cit > 2 && !u.K.arac ? 0.5 : 1), tur, u);
   }
   yik(h, d, tur, u) {

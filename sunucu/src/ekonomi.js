@@ -14,17 +14,21 @@ export const SANCAK = {
   akinci: { ad: 'Akıncı Sancağı', z: '#2b2f45', r: '#e7e9f0', s: 'atli', kn: '#c9ced9', n: 'Sefer Beratı’nın on beşinci basamağı' }, hakan: { ad: 'Hakan Sancağı', z: '#12263f', r: '#f4c95a', s: 'bey', kn: '#f4c95a', n: 'Sefer Beratı’nın son basamağı' },
   oncu: { ad: 'Öncü Sancağı', z: '#205361', r: '#ffd98a', s: 'hucum', kn: '#ffd98a', n: 'Yola Çıkış Sandığı’ndan çıkar' },
 };
-// Bey donanımı: savaşta ordunun başındaki beyde görünür ve ona biraz güç katar. v yüzde, f altın, n nasıl kazanıldığı
-export const YUVA = { kl: { ad: 'Kılıç', d: 'Beyin vuruşu', s: 'vur' }, zr: { ad: 'Zırh', d: 'Beyin canı', s: 'zirh' }, tl: { ad: 'Tulga', d: 'Beyin canı', s: 'bey' }, pl: { ad: 'Pelerin', d: 'Alp gücünün süresi', s: 'pelerin' } };
-const TAKIM_N = 'Akdoğan Takımı ile gelir', dz = (y, L) => Object.fromEntries(L.map(([ad, v, f], i) => [y + i, { y, i, ad, v, ...(f ? { f } : i ? { n: TAKIM_N } : {}) }]));
+// Bey donanımı: savaşta ordunun başındaki beyde görünür. Kılıç daha sert ve daha çok düşmana vurur, zırh gelen darbeyi keser.
+// v yüzde, f altın, sv beyin bir savuruşta fazladan vurduğu düşman, n nasıl kazanıldığı
+export const YUVA = { kl: { ad: 'Kılıç', d: 'Vuruş', s: 'vur' }, zr: { ad: 'Zırh', d: 'Koruma', s: 'zirh' }, tl: { ad: 'Tulga', d: 'Can', s: 'bey' }, pl: { ad: 'Pelerin', d: 'Alp gücü süresi', s: 'pelerin' } };
+const TAKIM_N = 'Akdoğan Takımı ile gelir', dz = (y, L) => Object.fromEntries(L.map(([ad, v, f, sv], i) => [y + i, { y, i, ad, v, ...(sv ? { sv } : {}), ...(f ? { f } : i ? { n: TAKIM_N } : {}) }]));
 export const DONANIM = {
-  ...dz('kl', [['Er Kılıcı', 0], ['Bozkır Kılıcı', 5, 100], ['Kızıl Kabza', 10, 240], ['Kurt Başlı Kılıç', 16, 480], ['Hakan Kılıcı', 24, 900], ['Akdoğan Kılıcı', 20]]),
-  ...dz('zr', [['Deri Zırh', 0], ['Pullu Zırh', 5, 100], ['Demir Zırh', 10, 240], ['Tunç Zırh', 16, 480], ['Hakan Zırhı', 24, 900], ['Akdoğan Zırhı', 20]]),
-  ...dz('tl', [['Sade Tulga', 0], ['Tüylü Tulga', 3, 70], ['Kürklü Tulga', 6, 180], ['Kartal Tulga', 10, 380], ['Hakan Tulgası', 15, 720], ['Akdoğan Tulgası', 12]]),
-  ...dz('pl', [['Pelerinsiz', 0], ['Keçe Pelerin', 5, 80], ['Al Pelerin', 10, 200], ['Kurt Postu', 16, 420], ['Hakan Pelerini', 24, 800], ['Akdoğan Pelerini', 20]]),
+  ...dz('kl', [['Er Kılıcı', 0], ['Bozkır Kılıcı', 10, 100], ['Kızıl Kabza', 20, 240, 1], ['Kurt Başlı Kılıç', 32, 480, 1], ['Hakan Kılıcı', 45, 900, 2], ['Akdoğan Kılıcı', 45, 0, 2]]),
+  ...dz('zr', [['Deri Zırh', 0], ['Pullu Zırh', 6, 100], ['Demir Zırh', 12, 240], ['Tunç Zırh', 18, 480], ['Hakan Zırhı', 25, 900], ['Akdoğan Zırhı', 25]]),
+  ...dz('tl', [['Sade Tulga', 0], ['Tüylü Tulga', 6, 70], ['Kürklü Tulga', 12, 180], ['Kartal Tulga', 18, 380], ['Hakan Tulgası', 25, 720], ['Akdoğan Tulgası', 25]]),
+  ...dz('pl', [['Pelerinsiz', 0], ['Keçe Pelerin', 8, 80], ['Al Pelerin', 15, 200], ['Kurt Postu', 22, 420], ['Hakan Pelerini', 30, 800], ['Akdoğan Pelerini', 30]]),
 };
 export const DN0 = { kl: 0, zr: 0, tl: 0, pl: 0 }, dnTemiz = (d) => Object.fromEntries(Object.keys(DN0).map((y) => [y, DONANIM[y + d?.[y]] ? d[y] : 0]));
-export const dnGuc = (d) => { const q = dnTemiz(d), v = (y) => DONANIM[y + q[y]].v / 100; return { dm: 1 + v('kl'), hp: (1 + v('zr')) * (1 + v('tl')), sure: 1 + v('pl') }; }, dnUygula = (g, d) => { const q = dnGuc(d); return { hp: g.hp * q.hp, dm: g.dm * q.dm, sure: g.sure * q.sure }; };
+// Dört parçası aynı takımdan olana takım gücü
+export const TAKIM_GUC = { hakan: { i: 4, ad: 'Hakan Duruşu', d: 'Canı yarının altına inen bey %30 daha az yaralanır.' }, dogan: { i: 5, ad: 'Doğan Pençesi', d: 'Beyin her dördüncü vuruşu iki kat işler.' } };
+export const dnGuc = (d) => { const q = dnTemiz(d), X = (y) => DONANIM[y + q[y]], v = (y) => X(y).v / 100; return { dm: 1 + v('kl'), hp: 1 + v('tl'), sure: 1 + v('pl'), kor: v('zr'), sav: X('kl').sv || 0, oz: Object.keys(TAKIM_GUC).find((k) => Object.values(q).every((i) => i === TAKIM_GUC[k].i)) || '' }; };
+export const dnUygula = (g, d) => { const q = dnGuc(d); return { ...q, hp: g.hp * q.hp, dm: g.dm * q.dm, sure: g.sure * q.sure }; };
 export const LIG = [[0, 'Er'], [80, 'Onbaşı'], [200, 'Yüzbaşı'], [400, 'Binbaşı'], [700, 'Tümenbaşı'], [1100, 'Boy Beyi'], [1600, 'Hakan']], lig = (k) => LIG.filter((x) => k >= x[0]).at(-1)[1], ligSon = (k) => LIG.find((x) => k < x[0]) || null;
 
 // Ödül: altin, k (ambarın şu kadarı odun ve yiyecek), ak (ambarın şu kadarı akçe), tp, er, sn (sancak)
