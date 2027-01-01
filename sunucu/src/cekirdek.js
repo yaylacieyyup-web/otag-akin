@@ -1,7 +1,7 @@
 // Veritabanından bağımsız kurallar: kayıt denetimi, savaş kurulumu, sonuç hesabı
 import { YAPI, ASKER, ERLER, ARACLAR, HEP, ADET, DUZEN, KOMUTAN, TORE, kusamF, fiyat, seviye, uretim, ambar, gucler, alpGuc, kendiOba, YENI, hedef, obaAc, erSay, sigar } from '../../kaynak/akin/src/veri.js';
 import { Savas, emirUygula } from '../../kaynak/akin/src/savas.js';
-import { AD1, AD2 } from './ortak.js';
+import { AD1, AD2 } from './ortak.js'; import { dnUygula, dnTemiz } from './ekonomi.js';
 const top = (c) => (c.o || 0) + (c.y || 0) + 3 * (c.a || 0);
 export function deger(s) { // obanın toplam emeği
   let d = s.o + s.y + 3 * s.a; for (const b of s.ob) for (let l = 1; l <= b.l; l++) d += top(fiyat(b.k, l)); for (let l = 2; l <= s.cit; l++) d += top(fiyat('cit', l)); for (const t of HEP) d += s.er[t] * top(ASKER[t].c);
@@ -12,10 +12,10 @@ export function uygun(s, on, dk) {
   const ot = seviye(s, 'otag'), n = {}; for (const b of s.ob) { n[b.k] = (n[b.k] || 0) + 1; if (b.k !== 'otag' && b.l > ot || n[b.k] > ADET[b.k][ot - 1]) return false; }
   if (Object.values(s.tore).reduce((t, v) => t + v, 0) > 60) return false; if (!on) return deger(s) < 250000; const u = uretim(s); return deger(s) <= on + 4000 + dk * (u.o + u.y + 3 * u.a) * 1.4 + Math.min(dk, 360) * 1800;
 }
-const ek = (s, tohum) => ({ carp: gucler(s), kom: s.kom, komG: alpGuc(s), hv: ['acik', 'acik', 'yagmur', 'sis', 'kar'][tohum % 5], tohum, sure: 210 });
+const ek = (s, tohum, dn) => ({ carp: gucler(s), kom: s.kom, komG: dnUygula(alpGuc(s), dn), dn: dnTemiz(dn), hv: ['acik', 'acik', 'yagmur', 'sis', 'kar'][tohum % 5], tohum, sure: 210 });
 export const savunanEr = (s) => Object.fromEntries(HEP.map((t) => [t, ASKER[t].arac ? 0 : Math.floor(s.er[t] * 0.45)]));
-export function kur(sal, sav, tohum, ad) { return { oba: { ...kendiOba(sav, savunanEr(sav)), id: 'uzak', ad, cagi: sav.cag }, ordu: { ...sal.er }, ek: ek(sal, tohum) }; }
-export function hisarKur(sal, sv, tohum) { const o = obaAc(hedef(['tuzla', 'akcapinar', 'demirkaya', 'karahisar'][sv % 4])); o.guc = (0.82 + 0.07 * sv) * Math.max(0.5, Math.min(1, erSay(sal) / 72)); o.id = 'uzak'; o.ad = 'Kargı Hisarı'; o.od = {}; const e = ek(sal, tohum); e.hv = o.hv || 'acik'; return { oba: o, ordu: { ...sal.er }, ek: e }; }
+export function kur(sal, sav, tohum, ad, dn) { return { oba: { ...kendiOba(sav, savunanEr(sav)), id: 'uzak', ad, cagi: sav.cag }, ordu: { ...sal.er }, ek: ek(sal, tohum, dn) }; }
+export function hisarKur(sal, sv, tohum, dn) { const o = obaAc(hedef(['tuzla', 'akcapinar', 'demirkaya', 'karahisar'][sv % 4])); o.guc = (0.82 + 0.07 * sv) * Math.max(0.5, Math.min(1, erSay(sal) / 72)); o.id = 'uzak'; o.ad = 'Kargı Hisarı'; o.od = {}; const e = ek(sal, tohum, dn); e.hv = o.hv || 'acik'; return { oba: o, ordu: { ...sal.er }, ek: e }; }
 export function yagma(s, bot) { const en = ambar(s), g = {}; for (const k of ['o', 'y', 'a']) g[k] = Math.round(Math.min(s[k] * 0.15, en * (k === 'a' ? 0.06 : 0.1))); if (bot) for (const k in g) g[k] = Math.round(en * (k === 'a' ? 0.015 : 0.035)); return g; }
 export function botYap(ben, tohum) { // yeterli oyuncu yokken boş yeri dolduran oba
   let r = tohum % 2147483647 || 1; const z = () => ((r = (r * 16807) % 2147483647) / 2147483647), s = YENI(), ot = Math.max(1, Math.min(5, seviye(ben, 'otag') + (z() < 0.25 ? -1 : 0))), sv = () => Math.max(1, ot - (z() < 0.45 ? 1 : 0)); s.ob = [{ k: 'otag', l: ot, x: 0, z: -9 }];

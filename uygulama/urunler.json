@@ -4,5 +4,6 @@
   { "id": "altin1200", "ad": "Altın Sandığı", "d": "1200 altın", "tl": 349.99, "not": "1200 oyun altini. Pazar > Altin ekranindan alinir." },
   { "id": "altin2600", "ad": "Hazine Arabası", "d": "2600 altın", "tl": 699.99, "not": "2600 oyun altini. Pazar > Altin ekranindan alinir." },
   { "id": "berat", "ad": "Sefer Beratı", "d": "Bu seferin üst ödül sırasını açar", "tl": 149.99, "not": "28 gunluk seferin ikinci odul sirasini acar, kendiliginden yenilenmez. Sefer > Sefer Berati." },
-  { "id": "sandik", "ad": "Yola Çıkış Sandığı", "d": "300 altın, erzak, akçe ve Öncü Sancağı", "tl": 79.99, "not": "Icerigi belli baslangic paketi. Pazar > Altin ekranindan alinir." }
+  { "id": "sandik", "ad": "Yola Çıkış Sandığı", "d": "300 altın, erzak, akçe ve Öncü Sancağı", "tl": 79.99, "not": "Icerigi belli baslangic paketi. Pazar > Altin ekranindan alinir." },
+  { "id": "takim", "ad": "Akdoğan Takımı", "d": "Bey için kılıç, zırh, tulga, pelerin", "tl": 199.99, "not": "Beyin dort parcalik kalici donanimi. Hesapta saklanir, ikinci alimda 700 altin verilir. Pazar > Donanim ekranindan alinir." }
 ]

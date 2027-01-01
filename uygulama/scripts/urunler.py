@@ -54,7 +54,7 @@ for u in U:
         kotu += not r; print('FIYAT', pid, n['attributes']['customerPrice'], 'TL')
     g = istek('GET', '/v2/inAppPurchases/%s/appStoreReviewScreenshot' % i, sessiz=True)
     if not (g or {}).get('data'):
-        dosya = 'urun-%s.png' % ('berat' if u['id'] == 'berat' else 'altin')
+        dosya = 'urun-%s.png' % (u['id'] if u['id'] in ('berat', 'takim') else 'altin')
         v = open(os.path.join(R, 'magaza', dosya), 'rb').read()
         r = istek('POST', '/v1/inAppPurchaseAppStoreReviewScreenshots', {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots', 'attributes': {'fileName': dosya, 'fileSize': len(v)}, 'relationships': {'inAppPurchaseV2': bag('inAppPurchases', i)}}})
         if r:

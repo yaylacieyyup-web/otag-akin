@@ -11,18 +11,18 @@ export function menuKur(D) {
   async function is(d) { const r = await cok.a.c('hazine', d); cok.isle(r); D.kaydet(1); D.yazi(); rozet(); return r; }
 
   // ---------- ana ekrandaki düğmeler
-  const uyari = () => { const h = hz(); if (!h) return {}; const s = S(), o = { ...cok.b, hz: h }, c = E.sayac({ sy: cok.b.sy }, s), g = h.gv.L.filter((k) => !h.gv.al.includes(k) && E.bitti(E.GOREV[k], h.gv.b, c)).length + Object.keys(E.HGOREV).filter((k) => !h.hv.al.includes(k) && E.bitti(E.HGOREV[k], h.hv.b, c)).length + Object.keys(E.BASARI).filter((k) => !h.bs.includes(k) && E.BASARI[k].f(o, s) >= E.BASARI[k].n).length; const bs = E.basamak(h.gc.p); return { bGorev: g + (E.gelisHazir(h, Date.now()) ? 1 : 0), bYol: Math.max(0, bs - h.gc.al.length) + (h.gc.b ? Math.max(0, bs - h.gc.alb.length) : 0) }; };
+  const uyari = () => { const h = hz(); if (!h) return {}; const s = S(), o = { ...cok.b, hz: h }, c = E.sayac({ sy: cok.b.sy }, s), g = h.gv.L.filter((k) => !h.gv.al.includes(k) && E.bitti(E.GOREV[k], h.gv.b, c)).length + Object.keys(E.HGOREV).filter((k) => !h.hv.al.includes(k) && E.bitti(E.HGOREV[k], h.hv.b, c)).length + Object.keys(E.BASARI).filter((k) => !h.bs.includes(k) && E.BASARI[k].f(o, s) >= E.BASARI[k].n).length; const bs = E.basamak(h.gc.p); return { bGorev: g + (E.gelisHazir(h, Date.now()) ? 1 : 0), bBoy: cok.b?.bsv && cok.b.bsv.bit > Date.now() ? cok.b.bsv.hk : 0, bYol: Math.max(0, bs - h.gc.al.length) + (h.gc.b ? Math.max(0, bs - h.gc.alb.length) : 0) }; };
   let rozM = '';
   function rozet() {
     const h = hz(), b = cok.b, u = uyari(), m = JSON.stringify([u, h?.altin, h?.sn, b?.ad, b?.kupa]); if (m === rozM) return; rozM = m;
-    for (const k of ['bGorev', 'bYol']) { $(k).querySelector('em')?.remove(); if (u[k]) $(k).append(el('em', '', u[k])); }
+    for (const k of ['bGorev', 'bYol', 'bBoy']) { $(k).querySelector('em')?.remove(); if (u[k]) $(k).append(el('em', '', u[k])); }
     $('prof').innerHTML = `${sancakSvg(h?.sn || 'ak')}<span><b>${b ? obaAd(b.ad) : 'Oban'}</b><small>${b ? `${svg('sira')}${say(b.kupa)} · ${E.lig(b.kupa)}` : 'Bağlanıyor'}</small></span>`; $('kAl').innerHTML = `${svg('altin')}<b>${h ? say(h.altin) : '–'}</b><i>+</i>`; D.sancak(h?.sn || 'ak');
   }
   function profil() {
     const b = cok.b, h = hz(), q = el('div', 'kart yan'), s = S(), y = Object.values(s.yil).reduce((t, v) => t + v, 0), L = [];
     if (b && h) { const n = E.ligSon(b.kupa), a = E.LIG.filter((x) => b.kupa >= x[0]).at(-1)[0]; q.innerHTML = `${sancakSvg(h.sn, 'byk')}<div><h3>${obaAd(b.ad)} Obası</h3><p><b>${E.lig(b.kupa)}</b> · ${say(b.kupa)} tuğ</p>${n ? `<div class="cub"><b style="width:${(100 * (b.kupa - a)) / (n[0] - a)}%"></b></div><p class="dim">${n[1]} olmana ${n[0] - b.kupa} tuğ kaldı</p>` : ''}</div>`; } else q.innerHTML = `${sancakSvg('ak', 'byk')}<div><h3>Oban</h3><p class="dim">${cok.hata || 'Sunucuya bağlanılıyor.'}</p></div>`;
     L.push(q, el('div', 'kart uc', `<div><b class="say">${y}/15</b><span class="dim">Bozkır yıldızı</span></div><div><b class="say">${Object.keys(s.yer).length}/7</b><span class="dim">Alınan yer</span></div><div><b class="say">${cok.b?.sy?.uz || 0}</b><span class="dim">Oyunculara akın</span></div>`));
-    const m = el('div', 'dortlu'); m.append(dug(`${svg('yaya')}<span>Sancaklar</span>`, () => pazar('sancak')), dug(`${svg('tore')}<span>Başarımlar</span>`, () => gorev('basari')), dug(`${svg('haber')}<span>Akın haberleri</span>`, cok.oyuncu), dug(`${svg('ayar')}<span>Ayarlar</span>`, D.ayarEkran)); L.push(m); pencere('Obanın Beyi', L);
+    const m = el('div', 'dortlu bes'); m.append(dug(`${svg('zirh')}<span>Bey donanımı</span>`, () => donanim()), dug(`${svg('yol')}<span>Sancaklar</span>`, () => pazar('sancak')), dug(`${svg('tore')}<span>Başarımlar</span>`, () => gorev('basari')), dug(`${svg('haber')}<span>Akın haberleri</span>`, cok.oyuncu), dug(`${svg('ayar')}<span>Ayarlar</span>`, D.ayarEkran)); L.push(m); pencere('Obanın Beyi', L);
   }
 
   // ---------- görevler, başarımlar, günlük armağan
@@ -55,10 +55,10 @@ export function menuKur(D) {
     if (cok.a.adsiz && !yine) { pencere('Önce hesabını bağla', [el('div', 'kart', '<p>Misafir oban yalnızca bu telefonda durur. Uygulamayı silersen aldıkların da gider. Apple hesabına bağlarsan her telefonda geri gelir.</p>'), dug('Apple ile bağla', yap(async () => { await cok.hesapBagla(); await satinAl(id); }), 'ana'), dug('Misafir olarak devam et', yap(() => satinAl(id, 1)))]); return; }
     satiyor = 1; try { await teslim(await window.__satin.al(id)); } finally { satiyor = 0; }
   }
-  async function teslim(t, sessiz) { const r = await cok.a.c('satin', { jws: t.jws }).catch(() => { throw new Error('Ödemen alındı ama sunucuya ulaşılamadı. Oyunu yeniden açtığında aldıkların gelir, yeniden ödeme yapma.'); }); cok.isle(r); D.kaydet(1); await window.__satin.bitir(t.id).catch(() => 0); rozet(); D.yazi(); if (r.eski) return; if (sessiz) soz('Satın aldıkların oban geldi'); else if (r.berat) { ses.cal('win', 0.6); yol(); } else aldin(r.od, 'Hayırlı olsun'); }
+  async function teslim(t, sessiz) { const r = await cok.a.c('satin', { jws: t.jws }).catch(() => { throw new Error('Ödemen alındı ama sunucuya ulaşılamadı. Oyunu yeniden açtığında aldıkların gelir, yeniden ödeme yapma.'); }); cok.isle(r); D.kaydet(1); await window.__satin.bitir(t.id).catch(() => 0); rozet(); D.yazi(); if (r.eski) return; if (sessiz) soz('Satın aldıkların oban geldi'); else if (r.takim) { ses.cal('win', 0.6); donanim(); } else if (r.berat) { ses.cal('win', 0.6); yol(); } else aldin(r.od, 'Hayırlı olsun'); }
   async function bekleyen() { if (!window.__satin || !cok.a) return; for (const t of await window.__satin.bekleyen().catch(() => [])) await teslim(t, 1).catch(() => 0); }
   function pazar(sk = 'altin') {
-    const h = hz(); if (!h) return yok('Pazar', () => pazar(sk)); const L = [sekm([['altin', 'Altın'], ['erzak', 'Erzak'], ['sancak', 'Sancak']], sk, pazar)];
+    const h = hz(); if (!h) return yok('Pazar', () => pazar(sk)); const L = [sekm([['altin', 'Altın'], ['donan', 'Donanım'], ['erzak', 'Erzak'], ['sancak', 'Sancak']], sk, (k) => (k === 'donan' ? donanim() : pazar(k)))];
     if (sk === 'altin') { L.push(bas('Altın görevlerden, seferden ve başarımlardan da kazanılır. Kapalı kutu yoktur, ne alacağın yazar.'));
       const ur = (id, ic, d, sat) => { const U = E.URUN[id], q = el('div', 'kart urn'); q.append(el('div', 'bsl', `<i class="${ic[1] || ''}">${ic[0]}</i><div><h3>${U.ad}</h3>${d}</div>`), sat); return q; };
       if (!h.ilkAl) L.push(ur(E.SANDIK_ID, [sancakSvg('oncu')], `${odulYaz({ altin: 300, ...E.URUN[E.SANDIK_ID].od })}<span class="dim">Bir kez alınır</span>`, satDug(E.SANDIK_ID))); { const b = satDug(E.BERAT_ID, !!h.gc.b, 'Berat sende'); L.push(ur(E.BERAT_ID, [sancakSvg('hakan')], '<span class="dim">Bu seferin bütün üst ödülleri</span>', b)); }
@@ -66,6 +66,17 @@ export function menuKur(D) {
     if (sk === 'erzak') for (const k in E.ESYA) { const X = E.ESYA[k], n = h.es.n[k] || 0, q = el('div', 'kart urn'); q.append(el('div', 'bsl', `<i>${svg(X.s)}</i><div><h3>${X.ad}</h3><p class="dim">${X.d}</p>${X.od && !X.od.er ? odulYaz(X.od) : ''}<span class="dim">Bugün ${n}/${X.en}</span></div>`), dug(`${svg('altin')} ${X.f}`, yap(async () => { await cok.esitle(); await is({ is: 'esya', k }); ses.cal('coin', 0.6); soz(`${X.ad} oban geldi`); if (D.bos()) D.diz(); pazar(sk); }), 'ana', n >= X.en || h.altin < X.f)); L.push(q); }
     if (sk === 'sancak') { L.push(bas('Sancak yalnızca görünüştür, güç vermez. Obanda dalgalanır, sıralamada adının yanında durur.')); for (const k in E.SANCAK) { const X = E.SANCAK[k], v = h.sny.includes(k), q = el('div', 'kart snk' + (h.sn === k ? ' bug' : '')); q.append(el('div', '', `${sancakSvg(k, 'ort')}<b>${X.ad}</b>${!v && !X.f ? `<span class="dim">${X.n}</span>` : ''}`)); if (h.sn === k) q.append(el('span', 'ok', 'Dikili')); else if (v || X.f) q.append(dug(v ? 'Dik' : `${svg('altin')} ${X.f}`, yap(async () => { await is({ is: 'sancak', k }); ses.cal('flag', 0.6); pazar(sk); }), v ? '' : 'ana', !v && h.altin < X.f)); L.push(q); } }
     pencere('Pazar', L, 1);
+  }
+
+  // ---------- bey donanımı: soldaki bey seçilen parçayı dener
+  const yuzde = (v) => `%${Math.round((v - 1) * 100)}`;
+  function donanim(yv = 'kl', dene = null) {
+    const h = hz(); if (!h) return yok('Bey donanımı', () => donanim(yv)); const dn = { ...E.DN0, ...h.dn }, dny = h.dny || [], g = dene || dn, G = E.dnGuc(dn), L = [sekm(Object.keys(E.YUVA).map((k) => [k, `${svg(E.YUVA[k].s)}<span>${E.YUVA[k].ad}</span>`]), yv, donanim)], takV = Object.keys(E.DN0).every((y) => dny.includes(y + E.URUN[E.TAKIM_ID].takim));
+    L.push(el('p', 'dng', `<span>Vuruş <b>+${yuzde(G.dm)}</b></span><span>Can <b>+${yuzde(G.hp)}</b></span><span>Alp gücü süresi <b>+${yuzde(G.sure)}</b></span>`));
+    for (let i = 0; i < 6; i++) { const k = yv + i, X = E.DONANIM[k], v = !i || dny.includes(k), ta = dn[yv] === i, q = el('div', 'kart dnk' + (g[yv] === i ? ' bug' : '')); const b = dug(`<b>${X.ad}</b><span class="dim">${X.v ? `${E.YUVA[yv].d} +%${X.v}` : 'Başlangıç'}</span>`, () => donanim(yv, { ...g, [yv]: i }), 'dnb'); b.setAttribute('aria-label', `${X.ad}, üstünde dene`); q.append(b);
+      if (ta) q.append(el('span', 'ok', 'Üstünde')); else if (v) q.append(dug('Kuşan', yap(async () => { await is({ is: 'donan', k }); ses.cal('kilic', 0.6); donanim(yv); }))); else if (X.f) q.append(dug(`${svg('altin')} ${X.f}`, h.altin < X.f ? () => pazar('altin') : yap(async () => { await is({ is: 'donan', k }); ses.cal('win', 0.5); soz(`${X.ad} kuşanıldı`); donanim(yv); }), h.altin < X.f ? 'az' : 'ana')); else q.append(el('span', 'dim', 'Takımda')); L.push(q); }
+    const t = el('div', 'kart tkm'); t.append(el('div', '', '<h3>Akdoğan Takımı</h3><p class="dim">Kılıç, zırh, tulga ve pelerin bir arada. Hep senin kalır.</p>'), dug('Dene', () => donanim(yv, { kl: 5, zr: 5, tl: 5, pl: 5 })), takV ? el('span', 'ok', 'Sende') : satDug(E.TAKIM_ID)); L.push(t);
+    const ic = $('ic'), ac = $('d').open && $('d').classList.contains('don'), y = ac && $('dS').querySelector('.sec')?.textContent === E.YUVA[yv].ad ? ic.scrollTop : 0; pencere('Bey donanımı', L, 'don'); ic.scrollTop = y; D.vitrin(g);
   }
 
   // ---------- sıralama
@@ -91,5 +102,5 @@ export function menuKur(D) {
   async function acilis() { await bekleyen(); rozet(); cok.haber(); const h = hz(); if (h && E.gelisHazir(h, Date.now()) && D.bos() && !$('d').open && D.S.akin > 0) gorev('gelis'); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !satiyor) bekleyen(); });
   $('prof').onclick = profil; $('kAl').onclick = () => pazar('altin'); $('bGorev').onclick = () => gorev('gun'); $('bYol').onclick = yol; $('bPazar').onclick = () => pazar('erzak'); $('bSira').onclick = () => sira('oba'); $('bBoy').onclick = cok.boy; rozet(); void yildiz;
-  return { giris, acilis, rozet, profil, gorev, yol, pazar, sira, beratKart, cip };
+  return { giris, acilis, rozet, profil, gorev, yol, pazar, donanim, sira, beratKart, cip };
 }

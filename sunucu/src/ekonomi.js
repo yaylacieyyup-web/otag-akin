@@ -14,6 +14,17 @@ export const SANCAK = {
   akinci: { ad: 'Akıncı Sancağı', z: '#2b2f45', r: '#e7e9f0', s: 'atli', kn: '#c9ced9', n: 'Sefer Beratı’nın on beşinci basamağı' }, hakan: { ad: 'Hakan Sancağı', z: '#12263f', r: '#f4c95a', s: 'bey', kn: '#f4c95a', n: 'Sefer Beratı’nın son basamağı' },
   oncu: { ad: 'Öncü Sancağı', z: '#205361', r: '#ffd98a', s: 'hucum', kn: '#ffd98a', n: 'Yola Çıkış Sandığı’ndan çıkar' },
 };
+// Bey donanımı: savaşta ordunun başındaki beyde görünür ve ona biraz güç katar. v yüzde, f altın, n nasıl kazanıldığı
+export const YUVA = { kl: { ad: 'Kılıç', d: 'Beyin vuruşu', s: 'vur' }, zr: { ad: 'Zırh', d: 'Beyin canı', s: 'zirh' }, tl: { ad: 'Tulga', d: 'Beyin canı', s: 'bey' }, pl: { ad: 'Pelerin', d: 'Alp gücünün süresi', s: 'pelerin' } };
+const TAKIM_N = 'Akdoğan Takımı ile gelir', dz = (y, L) => Object.fromEntries(L.map(([ad, v, f], i) => [y + i, { y, i, ad, v, ...(f ? { f } : i ? { n: TAKIM_N } : {}) }]));
+export const DONANIM = {
+  ...dz('kl', [['Er Kılıcı', 0], ['Bozkır Kılıcı', 5, 100], ['Kızıl Kabza', 10, 240], ['Kurt Başlı Kılıç', 16, 480], ['Hakan Kılıcı', 24, 900], ['Akdoğan Kılıcı', 20]]),
+  ...dz('zr', [['Deri Zırh', 0], ['Pullu Zırh', 5, 100], ['Demir Zırh', 10, 240], ['Tunç Zırh', 16, 480], ['Hakan Zırhı', 24, 900], ['Akdoğan Zırhı', 20]]),
+  ...dz('tl', [['Sade Tulga', 0], ['Tüylü Tulga', 3, 70], ['Kürklü Tulga', 6, 180], ['Kartal Tulga', 10, 380], ['Hakan Tulgası', 15, 720], ['Akdoğan Tulgası', 12]]),
+  ...dz('pl', [['Pelerinsiz', 0], ['Keçe Pelerin', 5, 80], ['Al Pelerin', 10, 200], ['Kurt Postu', 16, 420], ['Hakan Pelerini', 24, 800], ['Akdoğan Pelerini', 20]]),
+};
+export const DN0 = { kl: 0, zr: 0, tl: 0, pl: 0 }, dnTemiz = (d) => Object.fromEntries(Object.keys(DN0).map((y) => [y, DONANIM[y + d?.[y]] ? d[y] : 0]));
+export const dnGuc = (d) => { const q = dnTemiz(d), v = (y) => DONANIM[y + q[y]].v / 100; return { dm: 1 + v('kl'), hp: (1 + v('zr')) * (1 + v('tl')), sure: 1 + v('pl') }; }, dnUygula = (g, d) => { const q = dnGuc(d); return { hp: g.hp * q.hp, dm: g.dm * q.dm, sure: g.sure * q.sure }; };
 export const LIG = [[0, 'Er'], [80, 'Onbaşı'], [200, 'Yüzbaşı'], [400, 'Binbaşı'], [700, 'Tümenbaşı'], [1100, 'Boy Beyi'], [1600, 'Hakan']], lig = (k) => LIG.filter((x) => k >= x[0]).at(-1)[1], ligSon = (k) => LIG.find((x) => k < x[0]) || null;
 
 // Ödül: altin, k (ambarın şu kadarı odun ve yiyecek), ak (ambarın şu kadarı akçe), tp, er, sn (sancak)
@@ -45,10 +56,11 @@ export const ESYA = {
 const PK = 'com.yaylacigames.otagakin.'; export const URUN = {
   [PK + 'altin100']: { ad: 'Bir avuç altın', altin: 100 }, [PK + 'altin550']: { ad: 'Altın kesesi', altin: 550 }, [PK + 'altin1200']: { ad: 'Altın sandığı', altin: 1200 }, [PK + 'altin2600']: { ad: 'Hazine arabası', altin: 2600 },
   [PK + 'berat']: { ad: 'Sefer Beratı', berat: 1, altin: 0, yedek: 450 }, [PK + 'sandik']: { ad: 'Yola Çıkış Sandığı', sandik: 1, altin: 300, od: { k: 0.6, ak: 0.3, sn: 'oncu' }, yedek: 300 },
-}; export const BERAT_ID = PK + 'berat', SANDIK_ID = PK + 'sandik';
+  [PK + 'takim']: { ad: 'Akdoğan Takımı', takim: 5, yedek: 700 },
+}; export const TAKIM_ID = PK + 'takim', BERAT_ID = PK + 'berat', SANDIK_ID = PK + 'sandik';
 
 // ---------- oyuncunun hazinesi (o: sunucudaki kayıt, s: oba, pay: payı ambara yollayan işlev)
-export const hazineYeni = () => ({ altin: 0, sn: 'ak', sny: ['ak'], gc: { s: -1, p: 0, b: 0, al: [], alb: [] }, gv: { g: -1, L: [], b: {}, al: [], t: 0 }, hv: { h: -1, b: {}, al: [] }, gl: { g: -1, n: 0 }, es: { g: -1, n: {} }, bs: [], ilkAl: 0 });
+export const hazineYeni = () => ({ altin: 0, sn: 'ak', sny: ['ak'], gc: { s: -1, p: 0, b: 0, al: [], alb: [] }, gv: { g: -1, L: [], b: {}, al: [], t: 0 }, hv: { h: -1, b: {}, al: [] }, gl: { g: -1, n: 0 }, es: { g: -1, n: {} }, bs: [], ilkAl: 0, dn: { ...DN0 }, dny: [] });
 export function ver(o, s, d, pay) { const r = odul(d, s), h = o.hz, p = {}; if (r.sn) { if (h.sny.includes(r.sn)) { delete r.sn; r.altin = (r.altin || 0) + 50; } else h.sny.push(r.sn); } h.altin += r.altin || 0; for (const k of ['o', 'y', 'a', 'tp', 'er']) if (r[k]) p[k] = r[k]; if (Object.keys(p).length) pay(o, p); return r; }
 const kar = (n) => { let r = (n * 48271) % 2147483647 || 1; return () => (r = (r * 16807) % 2147483647) / 2147483647; };
 export function taze(o, s, t, pay) { // gün, hafta ve sezon değiştiyse yenisini açar
@@ -75,10 +87,12 @@ export function hazineIs(o, s, D, t, pay) {
     case 'esya': { const E = Object.hasOwn(ESYA, D.k) ? ESYA[D.k] : null; if (!E) return 'Bu eşya yok.'; if (E.ot && seviye(s, 'otag') < E.ot) return `Bey Otağı ${E.ot}. seviyede açılır.`; if ((h.es.n[D.k] || 0) >= E.en) return 'Bugünlük bu kadar. Yarın yine gel.'; if (h.altin < E.f) return 'Altının yetmiyor.';
       if (D.k === 'kalkan') { if (o.kalkan > t + 12 * 36e5) return 'Oban zaten koruma altında.'; o.kalkan = Math.max(o.kalkan, t) + GUN; } if (E.od?.er && erSay(s) + Object.values(E.od.er).reduce((a, b) => a + b, 0) > yerHesap(s)) return 'Asker yerin dolu. Önce çadır kur.'; h.altin -= E.f; h.es.n[D.k] = (h.es.n[D.k] || 0) + 1; return E.od ? y(E.od) : { od: {} }; }
     case 'sancak': { const K = Object.hasOwn(SANCAK, D.k) ? SANCAK[D.k] : null; if (!K) return 'Bu sancak yok.'; if (!h.sny.includes(D.k)) { if (!K.f) return 'Bu sancak satılmaz, kazanılır.'; if (h.altin < K.f) return 'Altının yetmiyor.'; h.altin -= K.f; h.sny.push(D.k); } h.sn = D.k; return { od: {} }; }
+    case 'donan': { const K = Object.hasOwn(DONANIM, D.k) ? DONANIM[D.k] : null; if (!K) return 'Bu donanım yok.'; if (K.i && !h.dny.includes(D.k)) { if (!K.f) return 'Bu parça tek başına satılmaz.'; if (h.altin < K.f) return 'Altının yetmiyor.'; h.altin -= K.f; h.dny.push(D.k); } h.dn = { ...DN0, ...h.dn, [K.y]: K.i }; return { od: {} }; }
     default: return 'Bilinmeyen iş.';
   }
 }
 export function satinIsle(o, s, urun, t, pay) { // doğrulanmış satın almayı hesaba işler
   taze(o, s, t, pay); const U = URUN[urun], h = o.hz; if (U.berat) { if (h.gc.b) return { od: ver(o, s, { altin: U.yedek }, pay) }; h.gc.b = 1; return { berat: 1, od: {} }; }
+  if (U.takim) { const L = Object.keys(DN0).map((y) => y + U.takim); if (L.every((k) => h.dny.includes(k))) return { od: ver(o, s, { altin: U.yedek }, pay) }; for (const k of L) if (!h.dny.includes(k)) h.dny.push(k); h.dn = Object.fromEntries(Object.keys(DN0).map((y) => [y, U.takim])); return { takim: 1, od: {} }; }
   if (U.sandik) { if (h.ilkAl) return { od: ver(o, s, { altin: U.altin + U.yedek }, pay) }; h.ilkAl = 1; return { od: ver(o, s, { altin: U.altin, ...U.od }, pay) }; } return { od: ver(o, s, { altin: U.altin }, pay) };
 }
